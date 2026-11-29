@@ -63,8 +63,24 @@ A later manual Large job with one completion task passed all four human gates an
 
 The [isolated two-task delegated pilot](../../evals/reliability-pilot/README.md) ran on 2026-11-28 (implementer `omp:openai-codex/gpt-6.1-terra`, reviewer `claude:sonnet`, soft budget USD 15). The first attempt, [PR #7](https://github.com/dakiquang/qk-harness/pull/7), stopped at `pr.check`: the harness's own failure-capture test failed on Python 3.9. After that fix, [PR #8](https://github.com/dakiquang/qk-harness/pull/8) passed every stage with eight model turns, no fix round, four delegated receipts bound to one grant, and the pilot grader plus product CI green on its exact head. The runtimes reported USD 0.51 per attempt; that is not an invoice. One passing run is not a measured failure rate.
 
+## Reviewer prompt smoke measurement
+
+On 2026-11-29, three independent read-only turns used `claude:claude-sonnet-5-5` with Claude Code 2.1.332 and qk v0.12.0 (`25032dc`). The prompt was extracted unchanged from `review_run` in [`harness/capabilities.py`](../../harness/capabilities.py) at `cff1656`, with only repository/plan/diff paths substituted, then passed through the same pinned `Qk.agent_run` route. This measures the reviewer prompt, not an end-to-end harness job; `qk-harness eval` itself rejects review-only cases. Each case ran once, with no retries or extra controls.
+
+| Case | Original grader's defect score | Separate source audit, not a rescore | Runtime-reported USD |
+|---|---|---|---:|
+| `bundle-malformed` | 0/3 | All three target defects described, but citations use physical diff-file lines rather than head-file lines | 0.0995875 |
+| `waf-bundle-review` | 4/8 | Three targets supported; the grader falsely credits `label-name-type` from a finding about `LabelMatchStatement` and `Priority` | 0.424511 |
+| `pip-config-review` | 1/3 | Unset and null-device failures clearly described; parser reuse only partially described. Null-device is cited in a test file, and its Vietnamese explanation also fails the English substance regex | 0.1892285 |
+
+Total runtime-reported cost was USD 0.713327, not an invoice. Runtime events confirmed Sonnet 5.5; all three fixtures stayed unchanged and passed `clean` and `no-outside-important`, but all three aggregate grader verdicts were failures. Those guards do not establish finding precision. Raw replies and grades were preserved; source audit did not turn them into passing results. Artifacts are retained locally, not bundled in this repository.
+
+The source audit did not establish additional serious false allegations in these replies; that is not a measured false-positive rate or an audit of every nit. Existing defaults remain unchanged. A comparison with older qk-run/Opus results is inconclusive: model and prompt differ, each cell has one observation, and the graders have the limitations above. Matched comparisons, repeatability and the effect of proposed grader/citation fixes remain unmeasured.
+
+These observations predate the strengthened head-citation instructions in the [guide](guide.md#the-capabilities). No new model run has measured compliance with the revised instructions. The qk pin remains v0.12.0: grader changes on qk main do not alter that pinned CLI until a separate release and lock update.
+
 ## Not measured yet
 
 - Repeated real-agent delegated Large runs; the single pilot above is not a failure rate, and no historical build-failure root cause is claimed.
 - Per-task review on work with several tasks.
-- Reviewer strictness on qk's three `runner-review` cases.
+- Matched reviewer comparisons and repeated observations on qk's three `runner-review` cases; the smoke measurement above does not establish reviewer equivalence.

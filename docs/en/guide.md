@@ -111,6 +111,9 @@ Rules the code enforces, not the prompt:
 - A task worker is judged only by its own task's checks. Tests of the plan's other tasks may fail in its worktree until integration; a test it would add outside its paths goes into its summary instead of stopping the task.
 - Once the tasks are integrated, only the integrated branch moves on; a task can no longer be built, checked or reviewed on its own.
 - A test that asks for behaviour the plan does not state is an important finding.
+- Reviewers must open the cited head file and use its 1-based line number, not a physical line in the diff or
+  plan. Production defects cite the code causing them; test-only defects may cite tests. Unverified locations
+  must be omitted. This is an instruction to the model, not a guarantee that every reply follows it.
 
 ## Running and resuming
 

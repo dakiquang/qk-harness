@@ -474,6 +474,10 @@ def review_run(job, qk, target):
     prompt = f"""Independent read-only review. Do not edit files and do not run commands that write.
 Repository: {worktree}. Approved plan: {job['plan']['file']}. Full diff: {diff}.
 Check correctness, security, regressions, scope versus the plan, and missing tests. Re-read every line you cite.
+Before keeping a finding, open its actual file under Repository and verify the cited line in that head version.
+Use a 1-based head-file line number, never the physical line number of Full diff or the plan.
+Cite the production code that causes a production defect; cite a test file only for a test-only defect.
+If you cannot read and verify the file and line, omit the finding rather than guessing its location.
 Severity: blocker = data loss, a security hole, or the change does not do what the plan requires;
 important = a wrong result, or a crash or unhandled error on input the code accepts from outside, or a missing
 check or test the plan requires; nit = style, wording, or a minor gap.

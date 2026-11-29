@@ -111,6 +111,9 @@ Các luật do code ép, không do prompt:
 - Worker của một task chỉ bị chấm bằng các lệnh kiểm của chính task đó. Test của các task khác trong plan có thể fail trong worktree của nó cho tới khi tích hợp; test nó muốn thêm ngoài đường dẫn của mình thì ghi vào phần tóm tắt, không làm task dừng.
 - Khi các task đã tích hợp, chỉ nhánh tích hợp đi tiếp; không build, kiểm hay review riêng một task được nữa.
 - Test đòi hỏi hành vi plan không nêu là finding important.
+- Reviewer phải mở head file được trích và dùng số dòng 1-based của file đó, không dùng dòng vật lý trong diff
+  hoặc plan. Lỗi production trích code gây lỗi; lỗi riêng của test được trích test. Bỏ vị trí chưa xác minh.
+  Đây là chỉ dẫn cho model, không bảo đảm mọi reply đều tuân thủ.
 
 ## Chạy và chạy tiếp
 

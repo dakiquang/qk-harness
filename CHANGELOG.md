@@ -24,6 +24,8 @@ All notable changes to this project are documented here. The format follows
   usage-limit waiting are separate; auth failures, model turns and Git writes gain no retry.
 - Newly created delegated PRs are draft for the controlled pilot; manual publication and the exact-head,
   base/state, reported-check and registered-Actions guards remain unchanged.
+- Review prompts require reading the actual head file before citing a 1-based source line, never a physical
+  diff/plan line. Production defects cite their production cause; unreadable or unverified locations are omitted.
 
 ### Added
 
