@@ -474,15 +474,16 @@ def review_run(job, qk, target):
     prompt = f"""Independent read-only review. Do not edit files and do not run commands that write.
 Repository: {worktree}. Approved plan: {job['plan']['file']}. Full diff: {diff}.
 Check correctness, security, regressions, scope versus the plan, and missing tests. Re-read every line you cite.
-Before keeping a finding, open its actual file under Repository and verify the cited line in that head version.
+Before citing a location, open its actual file under Repository and verify the cited line in that head version.
 Use a 1-based head-file line number, never the physical line number of Full diff or the plan.
 Cite the production code that causes a production defect; cite a test file only for a test-only defect.
-If you cannot read and verify the file and line, omit the finding rather than guessing its location.
+If a verified defect has no verifiable head location, keep it with "line": null and "file": null only if unknown,
+rather than guessing or dropping the finding. An unlocated serious finding waits for a person.
 Severity: blocker = data loss, a security hole, or the change does not do what the plan requires;
 important = a wrong result, or a crash or unhandled error on input the code accepts from outside, or a missing
 check or test the plan requires; nit = style, wording, or a minor gap.
 Report only verified problems introduced by this diff. Put them in "findings" as {{"severity":
-"blocker|important|nit", "class": "...", "file": "<repo-relative path>", "line": N, "claim": "...", "fix": "..."}}.
+"blocker|important|nit", "class": "...", "file": "<repo-relative path>" or null, "line": N or null, "claim": "...", "fix": "..."}}.
 Use status "done" when the review itself completed, even if there are findings."""
     result, _ = turn(qk, job, reviewer, worktree, prompt, write=False)
     if gitops.git(worktree, "rev-parse", "HEAD") != head or not gitops.is_clean(worktree):
