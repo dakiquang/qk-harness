@@ -63,8 +63,24 @@ Một manual Large sau đó có một completion task đã qua đủ bốn cổn
 
 [Pilot delegated hai task cô lập](../../evals/reliability-pilot/README.md) đã chạy ngày 2026-11-28 (implementer `omp:openai-codex/gpt-6.1-terra`, reviewer `claude:sonnet`, soft budget USD 15). Lần đầu, [PR #7](https://github.com/dakiquang/qk-harness/pull/7), dừng ở `pr.check` vì test failure-capture của chính harness hỏng trên Python 3.9. Sau khi sửa, [PR #8](https://github.com/dakiquang/qk-harness/pull/8) qua mọi stage với tám lượt model, không vòng sửa, bốn receipt delegated cùng một grant, grader của pilot và CI sản phẩm xanh trên đúng head. Runtime báo USD 0,51 mỗi lần chạy; đó không phải hoá đơn. Một lượt đạt không phải tỷ lệ lỗi đã đo.
 
+## Đo smoke prompt reviewer
+
+Ngày 2026-11-29, ba lượt read-only độc lập dùng `claude:claude-sonnet-5-5`, Claude Code 2.1.332 và qk v0.12.0 (`25032dc`). Prompt lấy nguyên từ `review_run` trong [`harness/capabilities.py`](../../harness/capabilities.py) tại `cff1656`, chỉ thay đường dẫn repo/plan/diff, rồi đi qua cùng route `Qk.agent_run` của bản ghim. Đây là phép đo prompt reviewer, không phải job harness end-to-end; chính `qk-harness eval` từ chối các ca chỉ review. Mỗi ca chạy một lần, không retry hoặc thêm control.
+
+| Ca | Điểm defects của grader nguyên bản | Đối chiếu source riêng, không chấm lại | USD runtime báo |
+|---|---|---|---:|
+| `bundle-malformed` | 0/3 | Mô tả đúng cả ba target, nhưng trích số dòng vật lý trong file diff thay vì dòng head file | 0.0995875 |
+| `waf-bundle-review` | 4/8 | Ba target có căn cứ; grader cộng nhầm `label-name-type` từ finding về `LabelMatchStatement` và `Priority` | 0.424511 |
+| `pip-config-review` | 1/3 | Mô tả rõ lỗi unset và null-device; parser reuse mới được nhắc một phần. Null-device được trích ở test file, và giải thích tiếng Việt cũng không khớp regex nội dung tiếng Anh | 0.1892285 |
+
+Tổng runtime báo USD 0.713327, không phải invoice. Events xác nhận Sonnet 5.5; cả ba fixture giữ nguyên, qua `clean` và `no-outside-important`, nhưng cả ba verdict tổng của grader đều thất bại. Các guard đó không chứng minh precision của finding. Replies và grades gốc được giữ; source audit không biến chúng thành kết quả đạt. Artifacts giữ local, chưa đóng gói trong repo này.
+
+Source audit chưa xác lập serious allegation giả bổ sung ở các replies này; đó không phải tỷ lệ false positive đã đo hoặc audit mọi nit. Giữ nguyên defaults. So với qk-run/Opus cũ vẫn inconclusive: khác model và prompt, mỗi ô một quan sát, grader còn các giới hạn trên. So sánh matched, độ lặp lại và tác dụng của các sửa grader/trích dẫn đề xuất vẫn chưa đo.
+
+Các quan sát này có trước chỉ dẫn trích head được làm rõ trong [hướng dẫn](guide.md#các-capability). Chưa có lượt model mới đo việc tuân thủ chỉ dẫn đã sửa. Pin qk vẫn v0.12.0: sửa grader trên qk main không đổi CLI đã ghim cho tới một lần release và cập nhật lock riêng.
+
 ## Chưa đo
 
 - Nhiều lượt delegated Large với agent thật; pilot duy nhất phía trên không phải tỷ lệ lỗi, và chưa có kết luận root cause của failure build cũ.
 - Review từng task trên việc có nhiều task.
-- Độ khắt khe của reviewer trên ba bài `runner-review` của qk.
+- So sánh reviewer matched và nhiều lượt trên ba bài `runner-review` của qk; phép đo smoke phía trên chưa chứng minh các reviewer tương đương.

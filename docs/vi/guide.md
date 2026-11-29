@@ -112,6 +112,11 @@ Các luật do code ép, không do prompt:
 - Khi các task đã tích hợp, chỉ nhánh tích hợp đi tiếp; không build, kiểm hay review riêng một task được nữa.
 - Test đòi hỏi hành vi plan không nêu là finding important.
 
+Chỉ dẫn trong prompt reviewer (không được code cưỡng chế): mở head file được trích và dùng số dòng 1-based
+của file đó, không dùng dòng vật lý trong diff hoặc plan. Lỗi production trích code gây lỗi; lỗi riêng của
+test được trích test. Giữ finding đã xác minh dù chưa xác minh được vị trí: dùng `line: null` và
+`file: null` chỉ khi chưa biết file, để người quyết định. Các chỉ dẫn này không bảo đảm mọi reply đều tuân thủ.
+
 ## Chạy và chạy tiếp
 
 `qk-harness run JOB` (cũng là `resume`) chạy từng bước tiếp theo tới cổng, bước bị chặn, chỗ cần người quyết hoặc kết thúc; hai lượt task chạy cùng lúc, mỗi lượt một tiến trình `qk agent run`. Nó không build đè lên commit mà job không ghi nhận, và `pr.open` dùng lại pull request đã có. PID chết không còn đủ để gỡ running marker, kể cả job manual; xem [lỗi và bước bị ngắt](#lỗi-và-bước-bị-ngắt).

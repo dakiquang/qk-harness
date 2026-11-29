@@ -112,6 +112,12 @@ Rules the code enforces, not the prompt:
 - Once the tasks are integrated, only the integrated branch moves on; a task can no longer be built, checked or reviewed on its own.
 - A test that asks for behaviour the plan does not state is an important finding.
 
+Reviewer prompt instructions (not enforced by code): open the cited head file and use its 1-based line number,
+not a physical line in the diff or plan. Production defects cite the code causing them; test-only defects may
+cite tests. Keep a verified finding even when its location cannot be verified: use `line: null` and
+`file: null` only if the file is unknown, so a person can decide. These instructions do not guarantee that
+every reply follows them.
+
 ## Running and resuming
 
 `qk-harness run JOB` (also `resume`) runs each next step until a gate, a blocked step, a person's decision or the end; two task turns run at once, each in its own `qk agent run` process. It never builds over a branch commit the job did not record, and `pr.open` reuses a pull request that already exists. A dead PID alone no longer clears a running marker, including for manual jobs; see [failures and interrupted steps](#failures-and-interrupted-steps).
