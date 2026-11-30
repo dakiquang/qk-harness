@@ -61,6 +61,12 @@ The same two-task work (three small fixes in `harness/evaluate.py`; review findi
 
 A later manual Large job with one completion task passed all four human gates and reached [WAF PR #11](https://github.com/dakiquang/waf-upgrade-check/pull/11). This corrects the earlier observation that Large had only stopped before the contract gate. It proves that manual path for that job, not delegated operation or two-task parallel execution; the measurements and defaults above are unchanged.
 
+### Two-task metrics pilot
+
+On 2026-11-30, a separate manual Large job produced [qk-harness PR #11](https://github.com/dakiquang/qk-harness/pull/11), not the WAF PR above. Its two tasks implemented turn timing and totals-completeness counters. All four human gates, per-task and integrated checks/reviews, the independent behavioral oracle, and CI passed. Eight model calls reported USD 0.8493135; that is not an invoice.
+
+Independent observations of the two first build calls showed 68.19 s of overlap. These are `Qk.agent_run` call intervals, not server-inference intervals or a measured sequential speedup. One successful job does not establish repeatability, equivalent review quality or a failure rate, explain the earlier build failure, or backfill timestamps for the older delegated pilot.
+
 ## Delegated pilot
 
 The [isolated two-task delegated pilot](../../evals/reliability-pilot/README.md) ran on 2026-11-28 (implementer `omp:openai-codex/gpt-6.1-terra`, reviewer `claude:sonnet`, soft budget USD 15). The first attempt, [PR #7](https://github.com/dakiquang/qk-harness/pull/7), stopped at `pr.check`: the harness's own failure-capture test failed on Python 3.9. After that fix, [PR #8](https://github.com/dakiquang/qk-harness/pull/8) passed every stage with eight model turns, no fix round, four delegated receipts bound to one grant, and the pilot grader plus product CI green on its exact head. The runtimes reported USD 0.51 per attempt; that is not an invoice. One passing run is not a measured failure rate.
@@ -84,5 +90,5 @@ These observations predate the strengthened head-citation instructions in the [g
 ## Not measured yet
 
 - Repeated real-agent delegated Large runs; the single pilot above is not a failure rate, and no historical build-failure root cause is claimed.
-- Per-task review on work with several tasks.
+- Repeated per-task review comparisons on work with several tasks; one successful manual Large sample is not enough.
 - Matched reviewer comparisons and repeated observations on qk's three `runner-review` cases; the smoke measurement above does not establish reviewer equivalence.
