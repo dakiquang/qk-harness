@@ -4,6 +4,8 @@
 
 Mỗi phần tuỳ chọn của harness phải cho thấy nó thay đổi điều gì. Đây là các lần chạy thật bằng `qk-harness eval`, Codex `gpt-6.1-terra` làm và Claude (`claude:`) review, trên qk v0.9.0 ngày 23/11/2026 (hợp đồng) và qk v0.10.0 ngày 24/11/2026 (review từng task, task song song). Mỗi ô là **một lần chạy**, nên một khác biệt đơn lẻ có thể chỉ là dao động.
 
+Trong eval, `totals.cost_usd` và `totals.seconds` chỉ cộng các giá trị được từng lượt báo. `cost_unreported` và `seconds_unreported` đếm số lượt thiếu giá trị tương ứng hoặc có giá trị null; `usage` thiếu hoặc null cũng khiến chi phí không được báo. Zero là giá trị đã báo, không phải thiếu. Counter khác zero nghĩa là tổng tương ứng chỉ gồm phần đã biết, không phải tổng đầy đủ; chi phí được báo không phải hoá đơn. `unreported` vẫn đếm các lượt không có usage, còn `tokens` bằng input cộng output, không cộng cached lần nữa.
+
 ## Bài đo
 
 Chỉ hai bài eval của qk là bài xây và đi qua được harness: `csv-export` (thêm module và test) và `pagination-empty-page` (tìm và sửa lỗi, thêm test hồi quy). Cả hai chỉ có một task, nên task song song được đo trên một việc thật có hai task (bên dưới). Baseline: một lượt skill của qk, lấy từ `evals/baseline.json`: 6/6 ở cả hai bài, 88 đến 372 nghìn token, 35 đến 41 giây.

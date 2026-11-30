@@ -240,6 +240,29 @@ class EvaluateTests(Sandbox):
             cli.main(["--lock", str(self.lock), "eval", "csv-export", "--no-task-review"])
         self.assertIs(runs.call_args.kwargs["task_review"], False)
 
+    def test_totals_partial_sums_and_missing_counts(self):
+        result = evaluate.totals({"usage": [
+            {"usage": {"input": 10, "cached": 4, "output": 3, "cost_usd": 1.25}, "seconds": 2},
+            {"usage": {"input": 2, "cached": 1, "output": 5, "cost_usd": 0}, "seconds": 0},
+            {"usage": {"input": 1, "output": 1, "cost_usd": None}, "seconds": None},
+            {"usage": {"output": 1}, "seconds": 4},
+            {"usage": None},
+            {},
+        ]})
+        self.assertEqual(result, {"turns": 6, "input": 13, "cached": 5, "output": 10, "tokens": 23,
+                                  "unreported": 2, "cost_usd": 1.25, "seconds": 6,
+                                  "cost_unreported": 4, "seconds_unreported": 3})
+
+    def test_totals_empty_zero_and_unknown_are_distinct(self):
+        for entries in ([], [{"usage": {"cost_usd": 0}, "seconds": 0}]):
+            with self.subTest(entries=entries):
+                result = evaluate.totals({"usage": entries})
+                self.assertEqual((result["cost_usd"], result["seconds"]), (0, 0))
+                self.assertEqual((result["cost_unreported"], result["seconds_unreported"]), (0, 0))
+        result = evaluate.totals({"usage": [{"usage": None, "seconds": None}, {}]})
+        self.assertEqual((result["cost_usd"], result["seconds"]), (0, 0))
+        self.assertEqual((result["cost_unreported"], result["seconds_unreported"], result["unreported"]), (2, 2, 2))
+
     def test_a_case_runs_to_the_integrated_branch_and_is_graded_there(self):
         result, calls = self.measure()
         job = state.load(result["job"])

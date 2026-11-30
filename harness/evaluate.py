@@ -41,18 +41,27 @@ def report(job):
 
 
 def totals(job):
-    """Token and time totals of every agent turn; cost only from runtimes that report it."""
-    total = {"turns": 0, "input": 0, "cached": 0, "output": 0, "cost_usd": 0.0, "seconds": 0, "unreported": 0}
+    """Token totals and reported portions of turn cost and time, with completeness counts."""
+    total = {"turns": 0, "input": 0, "cached": 0, "output": 0, "cost_usd": 0.0, "seconds": 0,
+             "unreported": 0, "cost_unreported": 0, "seconds_unreported": 0}
     for entry in job.get("usage", []):
         total["turns"] += 1
-        total["seconds"] += entry.get("seconds") or 0
+        seconds = entry.get("seconds")
+        if seconds is None:
+            total["seconds_unreported"] += 1
+        else:
+            total["seconds"] += seconds
         usage = entry.get("usage")
+        cost = (usage or {}).get("cost_usd")
+        if cost is None:
+            total["cost_unreported"] += 1
+        else:
+            total["cost_usd"] += cost
         if not usage:
             total["unreported"] += 1
             continue
         for key in ("input", "cached", "output"):
             total[key] += usage.get(key, 0)
-        total["cost_usd"] += usage.get("cost_usd", 0)
     total["tokens"] = total["input"] + total["output"]
     return total
 

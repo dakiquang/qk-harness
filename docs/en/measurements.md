@@ -4,6 +4,8 @@
 
 Every optional part of the harness has to show what it changes. These are real runs with `qk-harness eval`, Codex `gpt-6.1-terra` building and Claude (`claude:`) reviewing, against qk v0.9.0 on 23/11/2026 (contract) and qk v0.10.0 on 24/11/2026 (task review, parallel tasks). Each cell is **one run**, so a single difference can be noise.
 
+Eval `totals.cost_usd` and `totals.seconds` sum only values reported by turns. `cost_unreported` and `seconds_unreported` count turns where the corresponding value is missing or null; missing or null `usage` also makes cost unreported. Zero is reported, not missing. A nonzero counter means the corresponding sum is partial, not a complete total; reported cost is not an invoice. `unreported` retains its existing count of turns without usage, and `tokens` is input plus output without adding cached tokens again.
+
 ## Cases
 
 Only two of qk's eval cases build something and so go through the harness: `csv-export` (add a module and its tests) and `pagination-empty-page` (find and fix a bug, add a regression test). Both have one task, so parallel tasks are measured on real two-task work instead (below). Baseline: one qk skill turn, from qk's `evals/baseline.json`: 6/6 on both cases, 88–372 thousand tokens, 35–41 s.
