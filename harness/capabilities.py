@@ -6,6 +6,7 @@ branches live under the job: the integration branch `qk/<slug>` and one branch p
 """
 
 import copy
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -101,8 +102,10 @@ def turn(qk, job, spec, cwd, prompt, *, write, add_dirs=()):
     turns = state.job_dir(job["id"]) / "turns"
     turns.mkdir(exist_ok=True)
     stem = turns / f"{time.strftime('%H%M%S')}-{secrets.token_hex(3)}"
+    started = datetime.now(timezone.utc)
     entry = {"spec": spec, "write": write, "capability": job.get("current"), "status": "running",
-             "usage": None, "seconds": None, "events": f"{stem}.events.jsonl", "target": job.get("_target")}
+             "usage": None, "seconds": None, "events": f"{stem}.events.jsonl", "target": job.get("_target"),
+             "started_at": started.isoformat()}
     job.setdefault("usage", []).append(entry)
     persist_turn(job, entry)
     try:
@@ -120,6 +123,8 @@ def turn(qk, job, spec, cwd, prompt, *, write, add_dirs=()):
         data.get("status") in ("blocked", "needs_input") and reply.code == 2)
     entry.update(status=data.get("status") if terminal else "unknown", terminal=terminal,
                  usage=data.get("usage"), seconds=data.get("seconds"))
+    if terminal:
+        entry["finished_at"] = max(started, datetime.now(timezone.utc)).isoformat()
     if not terminal:
         job["recovery_required"] = {"reason": "model reply has no valid terminal receipt; inspect before resuming",
                                     "events": entry["events"]}

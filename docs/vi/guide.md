@@ -46,6 +46,11 @@ flowchart TB
 
 Trạng thái job nằm ở `$QK_HARNESS_STATE_DIR`, không có thì `$XDG_STATE_HOME/qk-harness`, không có nữa thì `~/.local/state/qk-harness`: mỗi job một thư mục có `state.json`, plan, diff, các lượt agent và mọi worktree. Harness không ghi gì vào repo của bạn ngoài các nhánh `qk/<slug>`, `qk/<slug>--<task>`, việc đăng ký worktree của chúng, và upstream của `qk/<slug>` khi `pr.open` push nó.
 
+Receipt của mỗi turn có thể có `started_at` và `finished_at` dạng ISO kèm múi giờ. Turn mới lưu
+`started_at` trước khi gọi agent; chỉ ghi `finished_at` khi reply terminal hợp lệ, kể cả usage limit,
+và không để thời điểm kết thúc trước lúc bắt đầu nếu đồng hồ lùi. Pending hoặc execution unknown không có
+thời điểm kết thúc; receipt cũ có thể thiếu cả hai trường. `seconds` do runtime báo vẫn độc lập.
+
 ## Ủy quyền một job
 
 Manual vẫn là mặc định. Trước khi lập plan, người có thể cấp quyền cho đúng một job tự đi qua các cổng và mở PR. Hợp đồng, review từng task, khác họ model và vòng sửa mặc định giữ nguyên; không cấp quyền merge, release, thêm vòng sửa hay thêm PR audit.

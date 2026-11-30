@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -493,6 +494,77 @@ class CapabilityTests(Sandbox):
         with contextlib.redirect_stdout(output):
             self.assertEqual(cli.main(["status", job_id]), 0)
         self.assertEqual(json.loads(output.getvalue())["next"], f"plan.write {job_id}")
+
+
+class TurnTimingTests(unittest.TestCase):
+    def test_turn_timing_persisted_for_terminal_and_unknown(self):
+        cases = [
+            (qk_cli.Result(0, {"contract": 1, "status": "done", "result": {}, "seconds": 3}, ""), "done"),
+            (qk_cli.Result(2, {"contract": 1, "status": "blocked"}, ""), "blocked"),
+            (qk_cli.Result(2, {"contract": 1, "status": "needs_input"}, ""), "needs_input"),
+            (qk_cli.Result(2, {"contract": 1, "status": "blocked", "limit": {"runtime": "test"}}, ""),
+             "limited"),
+            (qk_cli.Result(0, {"contract": 1, "status": "done"}, ""), "unknown"),
+            (qk_cli.Result(0, {"contract": 1, "status": "running"}, ""), "unknown"),
+            (qk_cli.QkError("transport"), "unknown"),
+            (OSError("transport"), "unknown"),
+        ]
+        for parallel in (False, True):
+            for reply, expected in cases:
+                with self.subTest(parallel=parallel, expected=expected, reply=repr(reply)):
+                    with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]) as directory:
+                        root = Path(directory)
+                        job = {"id": "20260101-000000-abcdef", "version": state.VERSION,
+                               "tasks": {"task": {"running": {}}}, "usage": []}
+                        if parallel:
+                            job.update(_unlocked_turn=True, _target="task")
+                        observed = []
+                        with mock.patch.object(state, "job_dir", return_value=root):
+                            state.save(job)
+
+                            def agent_run(*args, **kwargs):
+                                observed.append(json.loads((root / "state.json").read_text())["usage"][-1])
+                                if isinstance(reply, Exception):
+                                    raise reply
+                                return reply
+
+                            agent = mock.Mock(agent_run=agent_run)
+                            try:
+                                capabilities.turn(agent, job, "test:model", root.parent, "prompt", write=False)
+                            except capabilities.Blocked:
+                                pass
+                            saved = json.loads((root / "state.json").read_text())["usage"][-1]
+                        self.assertEqual(len(observed), 1)
+                        pending = observed[0]
+                        start = datetime.fromisoformat(pending["started_at"])
+                        self.assertIsNotNone(start.utcoffset())
+                        self.assertEqual(pending["status"], "running")
+                        self.assertIsNone(pending.get("finished_at"))
+                        self.assertEqual(saved["started_at"], pending["started_at"])
+                        self.assertEqual(saved["status"], expected)
+                        if expected == "unknown":
+                            self.assertIsNone(saved.get("finished_at"))
+                        else:
+                            finish = datetime.fromisoformat(saved["finished_at"])
+                            self.assertIsNotNone(finish.utcoffset())
+                            self.assertGreaterEqual(finish, start)
+                        if expected == "done":
+                            self.assertEqual(saved["seconds"], 3)
+
+    def test_turn_timing_clock_moves_backwards(self):
+        start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]) as directory:
+            root = Path(directory)
+            job = {"id": "20260101-000000-abcdef", "version": state.VERSION, "usage": []}
+            reply = qk_cli.Result(0, {"contract": 1, "status": "done", "result": {}}, "")
+            with mock.patch.object(state, "job_dir", return_value=root), \
+                    mock.patch.object(capabilities, "datetime") as clock:
+                clock.now.side_effect = [start, start - timedelta(seconds=1)]
+                capabilities.turn(mock.Mock(agent_run=mock.Mock(return_value=reply)), job,
+                                  "test:model", root.parent, "prompt", write=False)
+                saved = json.loads((root / "state.json").read_text())["usage"][-1]
+            self.assertEqual(saved["started_at"], start.isoformat())
+            self.assertEqual(saved["finished_at"], start.isoformat())
 
 
 if __name__ == "__main__":
