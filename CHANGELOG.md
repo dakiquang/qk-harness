@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Changed
 
 - `qk.lock` pins qk v0.12.0. Agent turns on omp now wait for commands they moved to a background job instead of
@@ -34,7 +36,6 @@ All notable changes to this project are documented here. The format follows
   unknown execution has no finish and backward clock movement cannot place finish before start.
 - Evaluation totals count missing or null cost and seconds separately as `cost_unreported` and
   `seconds_unreported`; cost and seconds remain partial sums of reported values, including zero.
-
 - `accept-contract JOB --reason TEXT`: once the contract's revision round is used and its review still does not
   pass, a person can accept the remaining findings and the job goes on to the red check (and, for large jobs, the
   contract gate). The reason, time and accepted findings are kept; a new `contract.review` clears the acceptance.
@@ -54,6 +55,13 @@ All notable changes to this project are documented here. The format follows
 - An isolated CSV/JSON two-task pilot fixture, independent oracle and workflow template; each live run needs
   separate freeze, model/budget and remote-write approvals. One live run passed (#8); it neither fixes nor
   explains the earlier unexplained build failure.
+
+### Limitations
+
+- Manual gates remain the default; delegation grants neither merge nor release. Soft spending checks are not
+  a hard dollar cap, and worktrees are not an OS sandbox.
+- Individual pilot/eval samples do not establish a failure rate or equivalent review quality. The earlier
+  unexplained build failure is still unexplained; new timing fields are not backfilled into older receipts.
 
 ## [0.1.0] - 2026-11-25
 
@@ -90,5 +98,6 @@ First release.
 - `eval` keeps `dir` on the invocation directory for a single run, and a grade with no criteria no longer counts
   as passed.
 
-[Unreleased]: https://github.com/dakiquang/qk-harness/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/dakiquang/qk-harness/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/dakiquang/qk-harness/releases/tag/v0.2.0
 [0.1.0]: https://github.com/dakiquang/qk-harness/releases/tag/v0.1.0

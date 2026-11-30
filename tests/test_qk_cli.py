@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import fake_qk  # noqa: E402
 from failure_capture import FailureCaptureMixin  # noqa: E402
-from harness import qk_cli  # noqa: E402
+from harness import __version__, qk_cli  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -210,7 +210,7 @@ class EntryPointTests(FailureCaptureMixin, unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(json.loads(done.stdout)["qk"], "9.9.9")
         version = subprocess.run([str(link), "--version"], capture_output=True, text=True)
-        self.assertEqual(version.stdout.strip(), "qk-harness 0.1.0")
+        self.assertEqual(version.stdout.strip(), f"qk-harness {__version__}")
 
 
 class BoundaryTests(unittest.TestCase):
