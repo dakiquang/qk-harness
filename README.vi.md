@@ -48,13 +48,27 @@ flowchart TB
 Cần Python 3.9+, `git`, `gh` (để mở pull request) và các runtime bạn dùng (`codex`, `claude` hoặc `omp`). Không cần gói Python nào.
 
 ```bash
-git clone https://github.com/dakiquang/qk-harness.git ~/src/qk-harness
+git clone --branch v0.2.0 --single-branch https://github.com/dakiquang/qk-harness.git ~/src/qk-harness
 mkdir -p ~/.local/bin
 ln -s ~/src/qk-harness/bin/qk-harness ~/.local/bin/qk-harness
 qk-harness doctor
 ```
 
 `doctor` tải tag qk ghi trong `qk.lock` vào thư mục trạng thái, kiểm tag vẫn trỏ đúng commit đã khoá, và kiểm phiên bản hợp đồng của qk. Dùng tên link chưa ai dùng, và đưa `~/.local/bin` vào `PATH`. Không tạo link thì chạy `python3 -m harness` trong thư mục clone cũng được.
+
+Cách này ghim release v0.2.0, không tự cập nhật. Với clone hiện có và **sạch**, cập nhật tag mà không cần
+tạo lại symlink:
+
+```bash
+git -C ~/src/qk-harness fetch origin --tags
+git -C ~/src/qk-harness checkout --detach v0.2.0
+qk-harness --version
+qk-harness doctor
+```
+
+Nếu clone có sửa đổi local, giữ nguyên và dùng một clone release sạch khác; chỉ trỏ symlink sang clone đó
+sau khi kiểm chứng. Không force checkout hoặc tự stash. `main` là code đang phát triển, không phải bản
+release cố định.
 
 ## Bắt đầu nhanh
 
@@ -78,7 +92,9 @@ Với job tự chạy, `authorize JOB --path ... --budget-usd ... --turn-estimat
 
 ## Trạng thái
 
-Phiên bản 0.1.0. Đã build và test với một qk giả; đã đo với agent thật trên hai bài eval một task của qk ([số đo](docs/vi/measurements.md)). Một job thật có hai task đã tới pull request với một vòng sửa do người cấp thêm; một manual Large có một completion task đã qua đủ bốn cổng người duyệt và tới PR. [Pilot delegated hai task cô lập](evals/reliability-pilot/README.md) đã đạt một lần với agent thật sau khi sửa một test trên Python 3.9 ([pilot delegated](docs/vi/measurements.md#pilot-delegated)); một lượt không phải tỷ lệ lỗi đã đo, và mỗi lượt sau vẫn cần quyền riêng để chi tiền và remote writes. Chưa có bằng chứng failure build cũ chưa rõ nguyên nhân đã được sửa.
+Phiên bản 0.2.0. Unit test dùng một qk giả; số đo eval với agent thật có ở [số đo](docs/vi/measurements.md). [Pilot metrics manual Large hai task #11](https://github.com/dakiquang/qk-harness/pull/11) đã qua đủ bốn cổng người duyệt, kiểm tra/review từng task và phần tích hợp, cùng CI. [Pilot delegated hai task cô lập](evals/reliability-pilot/README.md) cũng đã đạt một lần sau khi sửa test Python 3.9 ([pilot delegated](docs/vi/measurements.md#pilot-delegated)).
+
+Các lượt riêng lẻ này không phải tỷ lệ lỗi đã đo hoặc bằng chứng chất lượng review tương đương, và không chứng minh failure build cũ chưa rõ nguyên nhân đã được sửa. Lượt tiếp theo vẫn cần quyền chi tiền và remote writes riêng. Giữ nguyên cổng manual và mặc định review; delegation là opt-in, không cấp quyền merge hoặc release.
 
 ## Test
 
