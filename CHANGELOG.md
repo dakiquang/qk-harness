@@ -30,6 +30,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Turn receipts record timezone-aware start and validated terminal finish times, including usage limits;
+  unknown execution has no finish and backward clock movement cannot place finish before start.
+- Evaluation totals count missing or null cost and seconds separately as `cost_unreported` and
+  `seconds_unreported`; cost and seconds remain partial sums of reported values, including zero.
+
 - `accept-contract JOB --reason TEXT`: once the contract's revision round is used and its review still does not
   pass, a person can accept the remaining findings and the job goes on to the red check (and, for large jobs, the
   contract gate). The reason, time and accepted findings are kept; a new `contract.review` clears the acceptance.

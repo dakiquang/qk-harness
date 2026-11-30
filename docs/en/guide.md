@@ -46,6 +46,11 @@ flowchart TB
 
 Job state lives in `$QK_HARNESS_STATE_DIR`, else `$XDG_STATE_HOME/qk-harness`, else `~/.local/state/qk-harness`: one directory per job with `state.json`, the plan, diffs, the agent turns and every worktree. Nothing is written into your repository except the branches `qk/<slug>` and `qk/<slug>--<task>`, their worktrees' registration, and the upstream of `qk/<slug>` once `pr.open` pushes it.
 
+Turn receipts optionally contain timezone-aware ISO `started_at` and `finished_at` timestamps. New turns
+persist `started_at` before invoking the agent; `finished_at` is recorded only for a validated terminal reply,
+including usage limits, and is clamped to the start if the clock moves backward. Pending or unknown execution
+has no finish; older receipts may have neither field. Runtime-reported `seconds` remains separate.
+
 ## Delegating one job
 
 Manual gates remain the default. Before planning, a person may authorize one job to continue through its gates and publish a PR. This retains the contract, per-task reviews, cross-family checks and normal fix rounds; it never authorizes merge, release, extra fix rounds or extra PR audits.
