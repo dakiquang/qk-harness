@@ -48,7 +48,7 @@ flowchart TB
 Python 3.9+, `git`, `gh` (for pull requests) and the runtimes you name (`codex`, `claude` or `omp`). No Python packages.
 
 ```bash
-git clone --branch v0.2.1 --single-branch https://github.com/dakiquang/qk-harness.git ~/src/qk-harness
+git clone --branch v0.2.2 --single-branch https://github.com/dakiquang/qk-harness.git ~/src/qk-harness
 mkdir -p ~/.local/bin
 ln -s ~/src/qk-harness/bin/qk-harness ~/.local/bin/qk-harness
 qk-harness doctor
@@ -56,12 +56,12 @@ qk-harness doctor
 
 `doctor` fetches the qk tag named in `qk.lock` into the state directory, checks that the tag still points at the locked commit, and checks qk's contract version. Use an unused link name, and put `~/.local/bin` on your `PATH`. Without the link, `python3 -m harness` from the clone does the same.
 
-This pins release v0.2.1; it does not auto-update. In an existing **clean** clone, update the tag without
+This pins release v0.2.2; it does not auto-update. In an existing **clean** clone, update the tag without
 recreating the symlink:
 
 ```bash
 git -C ~/src/qk-harness fetch origin --tags
-git -C ~/src/qk-harness checkout --detach v0.2.1
+git -C ~/src/qk-harness checkout --detach v0.2.2
 qk-harness --version
 qk-harness doctor
 ```
@@ -92,7 +92,7 @@ For an unattended job, `authorize JOB --path ... --budget-usd ... --turn-estimat
 
 ## Status
 
-Version 0.2.1. Unit tests use a stand-in qk; real-agent eval measurements are recorded in [measurements](docs/en/measurements.md). The real two-task metrics [manual Large pilot #11](https://github.com/dakiquang/qk-harness/pull/11) passed all four human gates, per-task and integrated checks/reviews, and CI. The [isolated two-task delegated pilot](evals/reliability-pilot/README.md) also passed once after a Python 3.9 test fix ([delegated pilot](docs/en/measurements.md#delegated-pilot)).
+Version 0.2.2. Unit tests use a stand-in qk; real-agent eval measurements are recorded in [measurements](docs/en/measurements.md). The real two-task metrics [manual Large pilot #11](https://github.com/dakiquang/qk-harness/pull/11) passed all four human gates, per-task and integrated checks/reviews, and CI. The [isolated two-task delegated pilot](evals/reliability-pilot/README.md) also passed once after a Python 3.9 test fix ([delegated pilot](docs/en/measurements.md#delegated-pilot)).
 
 These individual runs are not a measured failure rate or proof of equivalent review quality, and do not show that the earlier unexplained build failure is fixed. Further runs still need their own spending and remote-write approval. Manual gates and review defaults remain unchanged; delegation is opt-in and never authorizes merge or release.
 

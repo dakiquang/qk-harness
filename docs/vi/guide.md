@@ -44,7 +44,9 @@ flowchart TB
 | `--no-task-review` | Chỉ review nhánh tích hợp |
 | `--sequential` | Từng task một (mặc định hai task cùng lúc) |
 
-Trạng thái job nằm ở `$QK_HARNESS_STATE_DIR`, không có thì `$XDG_STATE_HOME/qk-harness`, không có nữa thì `~/.local/state/qk-harness`: mỗi job một thư mục có `state.json`, plan, diff, các lượt agent và mọi worktree. Harness không ghi gì vào repo của bạn ngoài các nhánh `qk/<slug>`, `qk/<slug>--<task>`, việc đăng ký worktree của chúng, và upstream của `qk/<slug>` khi `pr.open` push nó.
+Trạng thái job nằm ở `$QK_HARNESS_STATE_DIR`, không có thì `$XDG_STATE_HOME/qk-harness`, không có nữa thì `~/.local/state/qk-harness`: mỗi job một thư mục có `state.json`, plan, diff, các lượt agent và mọi worktree. Harness không ghi gì vào repo của bạn ngoài các nhánh `qk/<slug>`, `qk/<slug>--<task>`, việc đăng ký worktree của chúng, và upstream của `qk/<slug>` khi `pr.open` push nó. Slug của nhánh bỏ dấu, nên task viết tiếng Việt vẫn giữ chữ dễ đọc.
+
+Git, gh, các lần kiểm verify và qk chạy mà không có các biến do `git rev-parse --local-env-vars` liệt kê (`GIT_DIR`, `GIT_INDEX_FILE`, `GIT_CONFIG_PARAMETERS`, `GIT_CONFIG_COUNT`, …), giống cách git làm với submodule. Vì vậy job khởi chạy từ bên trong một git hook vẫn thao tác trên đúng worktree của nó, và cấu hình git truyền qua các biến đó (`git -c`, `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_n`) không tới được các lệnh này; hãy đặt cấu hình đó trong file git config. Các biến khác như `GIT_SSH_COMMAND` hay `GH_TOKEN` vẫn được giữ.
 
 Receipt của mỗi turn có thể có `started_at` và `finished_at` dạng ISO kèm múi giờ. Turn mới lưu
 `started_at` trước khi gọi agent; chỉ ghi `finished_at` khi reply terminal hợp lệ, kể cả usage limit,
