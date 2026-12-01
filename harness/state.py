@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import secrets
 import time
+import unicodedata
 
 from harness import gitops
 from harness.qk_cli import state_root
@@ -36,6 +37,9 @@ def job_dir(job_id):
 
 
 def slugify(text, limit=40):
+    # Drop diacritics so Vietnamese keeps its letters; NFKD does not split đ/Đ, so map them first.
+    text = unicodedata.normalize("NFKD", text.replace("đ", "d").replace("Đ", "D"))
+    text = "".join(char for char in text if not unicodedata.combining(char))
     slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:limit].strip("-")
     return slug or "task"
 

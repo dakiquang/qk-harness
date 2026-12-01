@@ -134,7 +134,8 @@ class Qk:
     def call(self, argv, stdin=None, timeout=None):
         """Run one qk command. On timeout qk gets SIGTERM, so it stops its agent, then SIGKILL after a grace."""
         proc = subprocess.Popen([sys.executable, str(self.script), *argv], cwd=str(self.root),
-                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                env=gitops.clean_env())
         try:
             out, err = proc.communicate(stdin, timeout=timeout)
         except subprocess.TimeoutExpired:
