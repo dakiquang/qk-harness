@@ -684,7 +684,7 @@ def run_unlocked(job_id, capability, qk, target, fix):
             details = build_run(work, qk, target, fix=fix)
         else:
             details = review_run(work, qk, target)
-        status = "done"
+        status, reason = "done", ""
     except Limited as error:
         status, reason, limit = "limited", str(error), error.limit
         details = {"limit": limit}

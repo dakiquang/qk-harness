@@ -47,6 +47,9 @@ class CoordinatorTests(Sandbox):
         reply = self.run_job(job_id, agent="outside")
         self.assertEqual((reply["stopped"], reply["capability"]), ("blocked", "build.run"))
         self.assertIn("does not own: README.md", reply["reason"])
+        self.assertIn(("build.run", "blocked", reply["reason"]),
+                      [(entry["capability"], entry["status"], entry["reason"])
+                       for entry in state.load(job_id)["log"]])
 
     def test_the_fix_round_runs_on_its_own(self):
         job_id = self.new()
@@ -219,6 +222,10 @@ class ParallelTests(Sandbox):
         self.assertTrue(all(task["commit"] and "running" not in task for task in job["tasks"].values()))
         builds = [entry for entry in job["log"] if entry["capability"] == "build.run"]
         self.assertEqual([entry["status"] for entry in builds], ["done", "done"])
+        reviews = [entry for entry in job["log"] if entry["capability"] == "review.run"]
+        self.assertEqual(len(reviews), 3)  # two tasks and integration
+        self.assertTrue(all(entry["status"] == "done" and entry["reason"] == ""
+                            for entry in builds + reviews))
 
     def test_sequential_jobs_build_one_task_at_a_time(self):
         job_id = self.job(parallel=1)
