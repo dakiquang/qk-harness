@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `qk.lock` pins qk v0.12.1 (contract 1, unchanged). That release corrects qk's review graders and isolates its
+  CLI tests from an inherited `QK_RUN_STATE_DIR`; no qk CLI command, flag or JSON field the harness uses changed.
+
 ### Fixed
 
 - Successful per-task build and review replies and job logs no longer contain a stale failure reason.

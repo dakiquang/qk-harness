@@ -85,7 +85,7 @@ Tổng runtime báo USD 0.713327, không phải invoice. Events xác nhận Sonn
 
 Source audit chưa xác lập serious allegation giả bổ sung ở các replies này; đó không phải tỷ lệ false positive đã đo hoặc audit mọi nit. Giữ nguyên defaults. So với qk-run/Opus cũ vẫn inconclusive: khác model và prompt, mỗi ô một quan sát, grader còn các giới hạn trên. So sánh matched, độ lặp lại và tác dụng của các sửa grader/trích dẫn đề xuất vẫn chưa đo.
 
-Các quan sát này có trước chỉ dẫn trích head được làm rõ trong [hướng dẫn](guide.md#các-capability). Chưa có lượt model mới đo việc tuân thủ chỉ dẫn đã sửa. Pin qk vẫn v0.12.0: sửa grader trên qk main không đổi CLI đã ghim cho tới một lần release và cập nhật lock riêng.
+Các quan sát này có trước chỉ dẫn trích head được làm rõ trong [hướng dẫn](guide.md#các-capability). Chưa có lượt model mới đo việc tuân thủ chỉ dẫn đã sửa. Các lượt chạy dùng qk v0.12.0; qk.lock nay ghim v0.12.1, bản có các sửa grader WAF và pip, và chưa có lượt reviewer nào chạy trên bản ghim đó.
 
 ## Chưa đo
 
