@@ -104,6 +104,75 @@ class Sandbox(FailureCaptureMixin, unittest.TestCase):
 class CapabilityTests(Sandbox):
     # --- end to end
 
+    def test_unlocked_success_reasons_in_replies_and_log(self):
+        job_id = self.new()
+        self.advance(job_id)
+        capabilities.approve(job_id, "plan")
+        self.advance(job_id, until=f"build.run {job_id} api")
+        build = self.run_cap(job_id, "build.run", "api")
+        self.assertEqual((build["status"], build["reason"], build["next"]),
+                         ("done", "", f"verify.run {job_id} api"))
+        self.assertTrue(build["commit"])
+        self.run_cap(job_id, "verify.run", "api")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(cli.main(["--lock", str(self.lock), "review.run", job_id, "api"]), 0)
+        review = json.loads(output.getvalue())
+        self.assertEqual((review["status"], review["reason"], review["next"]),
+                         ("done", "", f"build.run {job_id} cli"))
+        job = state.load(job_id)
+        self.assertEqual(job["tasks"]["api"]["commit"], build["commit"])
+        self.assertEqual(job["tasks"]["api"]["review"]["commit"], build["commit"])
+        self.assertNotIn("running", job["tasks"]["api"])
+        for capability in ("build.run", "review.run"):
+            entry = next(entry for entry in job["log"] if entry["capability"] == capability)
+            self.assertEqual((entry["status"], entry["reason"]), ("done", ""))
+            receipt = next(entry for entry in job["usage"]
+                           if entry["capability"] == capability and entry["target"] == "api")
+            self.assertEqual((receipt["status"], receipt["terminal"]), ("done", True))
+            self.assertIn("finished_at", receipt)
+
+    def test_unlocked_failures_preserve_reasons_and_recovery(self):
+        cases = (("blocked", capabilities.Blocked("blocked detail")),
+                 ("limited", capabilities.Limited("limited detail", {"runtime": "codex", "reset_at": None})),
+                 ("unknown", RuntimeError("unexpected detail")),
+                 ("recovery", capabilities.Blocked("supervisor lost")))
+        for kind, error in cases:
+            with self.subTest(kind=kind):
+                job_id = self.new()
+                self.advance(job_id)
+                capabilities.approve(job_id, "plan")
+                self.advance(job_id, until=f"build.run {job_id} api")
+
+                def fail(work, *args, **kwargs):
+                    if kind == "recovery":
+                        work["recovery_required"] = {"reason": "execution uncertain"}
+                    raise error
+
+                with mock.patch.object(capabilities, "build_run", side_effect=fail):
+                    if kind == "unknown":
+                        with self.assertRaisesRegex(RuntimeError, "unexpected detail"):
+                            self.run_cap(job_id, "build.run", "api")
+                    else:
+                        reply = self.run_cap(job_id, "build.run", "api")
+                        self.assertEqual((reply["status"], reply["reason"]),
+                                         ("blocked" if kind == "recovery" else kind, str(error)))
+                job = state.load(job_id)
+                entry = job["log"][-1]
+                self.assertEqual((entry["status"], entry["reason"]),
+                                 ("blocked" if kind == "recovery" else kind, str(error)))
+                if kind != "limited":
+                    self.assertTrue((state.job_dir(job_id) / entry["diagnostic_ref"]).is_file())
+                if kind in ("unknown", "recovery"):
+                    self.assertEqual(job["recovery_required"]["reason"],
+                                     str(error) if kind == "unknown" else "execution uncertain")
+                    self.assertIn("running", job["tasks"]["api"])
+                else:
+                    self.assertNotIn("recovery_required", job)
+                    self.assertNotIn("running", job["tasks"]["api"])
+                if kind == "limited":
+                    self.assertIn("codex", job["limits"])
+
     def test_medium_job_runs_to_one_pull_request_with_one_gate(self):
         job_id = self.new()
         step, _ = self.advance(job_id)

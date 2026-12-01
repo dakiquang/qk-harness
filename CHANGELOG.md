@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Successful per-task build and review replies and job logs no longer contain a stale failure reason.
+
 ## [0.2.0] - 2026-12-01
 
 ### Changed
