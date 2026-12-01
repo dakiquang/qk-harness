@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Tasks written with Vietnamese diacritics now give readable slugs and branch names (accents dropped, `đ` becomes `d`) instead of losing letters. Existing runs and jobs keep their stored slug.
+- Git, gh, verification checks and qk calls no longer inherit repository-locating variables (`GIT_DIR`, `GIT_INDEX_FILE`, …) from an outer git hook or `git -c`, so they always act on their own worktree. User settings such as `GIT_SSH_COMMAND` pass through unchanged.
 
 ## [0.2.1] - 2026-12-01
 

@@ -18,6 +18,19 @@ NETWORK_TIMEOUT = 300
 GH_TIMEOUT = 60
 TERM_GRACE = 5
 KILL_GRACE = 5
+# What `git rev-parse --local-env-vars` prints: variables that point git at a repository regardless of cwd.
+# An outer git hook or `git -c` sets them; git itself drops them for submodules, and so do child commands here.
+REPO_LOCAL_ENV = (
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT",
+    "GIT_OBJECT_DIRECTORY", "GIT_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_GRAFT_FILE",
+    "GIT_INDEX_FILE", "GIT_NO_REPLACE_OBJECTS", "GIT_REPLACE_REF_BASE", "GIT_PREFIX", "GIT_SHALLOW_FILE",
+    "GIT_COMMON_DIR",
+)
+
+
+def clean_env(env=None):
+    """A copy of `env` (default: this process's environment) without the repository-locating git variables."""
+    return {key: value for key, value in (os.environ if env is None else env).items() if key not in REPO_LOCAL_ENV}
 
 
 class GitError(Exception):
@@ -91,7 +104,7 @@ def _native(cwd, program, args, *, timeout, deadline=None, env=None, effect="rea
         raise error("deadline exhausted", timed_out=True)
     try:
         proc = subprocess.Popen([program, *args], cwd=str(cwd), stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, text=True, env=env, start_new_session=True)
+                                stderr=subprocess.PIPE, text=True, env=clean_env(env), start_new_session=True)
     except OSError as exc:
         raise error("could not start", err=str(exc)) from exc
     try:
@@ -161,7 +174,8 @@ def changed_paths(worktree):
 def run_shell(command, cwd, timeout):
     """Exit code and output tail of one verification command; -1 when it timed out."""
     try:
-        proc = subprocess.run(command, shell=True, cwd=str(cwd), capture_output=True, text=True, timeout=timeout)
+        proc = subprocess.run(command, shell=True, cwd=str(cwd), capture_output=True, text=True, timeout=timeout,
+                              env=clean_env())
     except subprocess.TimeoutExpired:
         return -1, "timed out"
     return proc.returncode, (proc.stdout + proc.stderr)[-4000:]

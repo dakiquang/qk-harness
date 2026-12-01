@@ -201,5 +201,59 @@ class NativeCommandTests(unittest.TestCase):
                 self.assertNotIn(value, str(failed.exception) + str(failed.exception.details))
 
 
+class RepositoryEnvironmentTests(unittest.TestCase):
+    """An outer git hook or `git -c` leaves GIT_DIR and friends set; child commands must still act on their cwd."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        self.repos = {}
+        for name in ("a", "b"):
+            repo = self.repos[name] = self.root / name
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@example.invalid", "-c", "user.name=t",
+                            "commit", "-q", "--allow-empty", "-m", "commit " + name], check=True)
+        outer = self.repos["b"] / ".git"
+        patch = mock.patch.dict(os.environ, {"GIT_DIR": str(outer), "GIT_INDEX_FILE": str(outer / "index"),
+                                             "GIT_SSH_COMMAND": "ssh -o BatchMode=yes"})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_git_acts_on_its_cwd(self):
+        a = self.repos["a"]
+        self.assertEqual(Path(gitops.git(a, "rev-parse", "--absolute-git-dir")).resolve(), (a / ".git").resolve())
+        self.assertEqual(gitops.git(a, "log", "-1", "--format=%s"), "commit a")
+
+    def test_verification_command_acts_on_its_cwd(self):
+        code, output = gitops.run_shell("git log -1 --format=%s", self.repos["a"], timeout=30)
+        self.assertEqual((code, output.strip()), (0, "commit a"))
+
+    def test_qk_call_does_not_inherit_repository_variables(self):
+        script = self.root / "fake_qk.py"
+        script.write_text("import json, os\nprint(json.dumps({k: os.environ.get(k) for k in "
+                          "('GIT_DIR', 'GIT_INDEX_FILE', 'GIT_SSH_COMMAND')}))\n")
+        qk = object.__new__(qk_cli.Qk)
+        qk.script, qk.root = script, self.root
+        self.assertEqual(qk.call([]).data, {"GIT_DIR": None, "GIT_INDEX_FILE": None,
+                                            "GIT_SSH_COMMAND": "ssh -o BatchMode=yes"})
+
+    def test_clean_env_drops_only_repository_variables_and_copies(self):
+        given = {name: "x" for name in gitops.REPO_LOCAL_ENV}
+        given.update(GIT_SSH_COMMAND="ssh", GH_TOKEN="t", PATH="/bin")
+        cleaned = gitops.clean_env(given)
+        self.assertEqual(cleaned, {"GIT_SSH_COMMAND": "ssh", "GH_TOKEN": "t", "PATH": "/bin"})
+        self.assertIn("GIT_DIR", given)
+
+    def test_list_covers_what_installed_git_reports(self):
+        try:
+            names = subprocess.run(["git", "rev-parse", "--local-env-vars"], capture_output=True, text=True,
+                                   check=True, env=gitops.clean_env()).stdout.split()
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("git cannot list its repository-local variables")
+        self.assertTrue(names)
+        self.assertEqual(sorted(set(names) - set(gitops.REPO_LOCAL_ENV)), [])
+
+
 if __name__ == "__main__":
     unittest.main()
