@@ -223,9 +223,11 @@ class ParallelTests(Sandbox):
         builds = [entry for entry in job["log"] if entry["capability"] == "build.run"]
         self.assertEqual([entry["status"] for entry in builds], ["done", "done"])
         reviews = [entry for entry in job["log"] if entry["capability"] == "review.run"]
-        self.assertEqual(len(reviews), 3)  # two tasks and integration
         self.assertTrue(all(entry["status"] == "done" and entry["reason"] == ""
                             for entry in builds + reviews))
+        for target in ("api", "cli"):
+            self.assertTrue(policy.review_ok(job["tasks"][target]["review"]), target)
+        self.assertTrue(policy.review_ok(job["integration"]["review"]))
 
     def test_sequential_jobs_build_one_task_at_a_time(self):
         job_id = self.job(parallel=1)
