@@ -10,6 +10,7 @@ from pathlib import Path
 import statistics
 import sys
 import time
+import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -22,6 +23,20 @@ def hold_lock(path, ready, release):
     with gitops.file_lock(path):
         ready.set()
         release.wait(10)
+
+
+class SlugTests(unittest.TestCase):
+    def test_vietnamese_letters_survive_without_diacritics(self):
+        cases = {
+            'Thêm nút xuất CSV cho báo cáo đơn hàng': 'them-nut-xuat-csv-cho-bao-cao-don-hang',
+            'Đăng nhập bằng Google': 'dang-nhap-bang-google',
+            'Sửa lỗi ĐĂNG KÝ': 'sua-loi-dang-ky',
+            'Add CSV export': 'add-csv-export',
+            '!!!': 'task',
+            '導出': 'task',
+        }
+        for text, slug in cases.items():
+            self.assertEqual(state.slugify(text), slug, text)
 
 
 class StatusTests(Sandbox):

@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Tasks written with Vietnamese diacritics now give readable slugs and branch names (accents dropped, `đ` becomes `d`) instead of losing letters. Existing runs and jobs keep their stored slug.
+
 ## [0.2.1] - 2026-12-01
 
 ### Changed
