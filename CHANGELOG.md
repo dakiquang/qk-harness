@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-01
+
 ### Fixed
 
 - Tasks written with Vietnamese diacritics now give readable slugs and branch names (accents dropped, `đ` becomes `d`) instead of losing letters. Existing runs and jobs keep their stored slug.
@@ -114,7 +116,8 @@ First release.
 - `eval` keeps `dir` on the invocation directory for a single run, and a grade with no criteria no longer counts
   as passed.
 
-[Unreleased]: https://github.com/dakiquang/qk-harness/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/dakiquang/qk-harness/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/dakiquang/qk-harness/releases/tag/v0.2.2
 [0.2.1]: https://github.com/dakiquang/qk-harness/releases/tag/v0.2.1
 [0.2.0]: https://github.com/dakiquang/qk-harness/releases/tag/v0.2.0
 [0.1.0]: https://github.com/dakiquang/qk-harness/releases/tag/v0.1.0

@@ -44,7 +44,9 @@ flowchart TB
 | `--no-task-review` | Review only the integrated branch |
 | `--sequential` | One task at a time (default: two at once) |
 
-Job state lives in `$QK_HARNESS_STATE_DIR`, else `$XDG_STATE_HOME/qk-harness`, else `~/.local/state/qk-harness`: one directory per job with `state.json`, the plan, diffs, the agent turns and every worktree. Nothing is written into your repository except the branches `qk/<slug>` and `qk/<slug>--<task>`, their worktrees' registration, and the upstream of `qk/<slug>` once `pr.open` pushes it.
+Job state lives in `$QK_HARNESS_STATE_DIR`, else `$XDG_STATE_HOME/qk-harness`, else `~/.local/state/qk-harness`: one directory per job with `state.json`, the plan, diffs, the agent turns and every worktree. Nothing is written into your repository except the branches `qk/<slug>` and `qk/<slug>--<task>`, their worktrees' registration, and the upstream of `qk/<slug>` once `pr.open` pushes it. Branch slugs drop diacritics, so a Vietnamese task keeps readable letters.
+
+Git, gh, verification checks and qk run without the variables `git rev-parse --local-env-vars` lists (`GIT_DIR`, `GIT_INDEX_FILE`, `GIT_CONFIG_PARAMETERS`, `GIT_CONFIG_COUNT`, …), as git itself does for submodules. A job started from inside a git hook therefore still acts on its own worktrees, and git configuration passed through those variables (`git -c`, `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_n`) does not reach them; put such settings in a git config file instead. Other variables, such as `GIT_SSH_COMMAND` or `GH_TOKEN`, pass through.
 
 Turn receipts optionally contain timezone-aware ISO `started_at` and `finished_at` timestamps. New turns
 persist `started_at` before invoking the agent; `finished_at` is recorded only for a validated terminal reply,
