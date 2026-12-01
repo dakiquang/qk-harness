@@ -85,7 +85,7 @@ Total runtime-reported cost was USD 0.713327, not an invoice. Runtime events con
 
 The source audit did not establish additional serious false allegations in these replies; that is not a measured false-positive rate or an audit of every nit. Existing defaults remain unchanged. A comparison with older qk-run/Opus results is inconclusive: model and prompt differ, each cell has one observation, and the graders have the limitations above. Matched comparisons, repeatability and the effect of proposed grader/citation fixes remain unmeasured.
 
-These observations predate the strengthened head-citation instructions in the [guide](guide.md#the-capabilities). No new model run has measured compliance with the revised instructions. The qk pin remains v0.12.0: grader changes on qk main do not alter that pinned CLI until a separate release and lock update.
+These observations predate the strengthened head-citation instructions in the [guide](guide.md#the-capabilities). No new model run has measured compliance with the revised instructions. The runs used qk v0.12.0; qk.lock now pins v0.12.1, which includes the WAF and pip grader corrections, and no reviewer turn has been run on that pin.
 
 ## Not measured yet
 
