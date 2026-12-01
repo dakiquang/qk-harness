@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-01
+
 ### Changed
 
 - `qk.lock` pins qk v0.12.1 (contract 1, unchanged). That release corrects qk's review graders and isolates its
@@ -107,6 +109,7 @@ First release.
 - `eval` keeps `dir` on the invocation directory for a single run, and a grade with no criteria no longer counts
   as passed.
 
-[Unreleased]: https://github.com/dakiquang/qk-harness/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/dakiquang/qk-harness/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/dakiquang/qk-harness/releases/tag/v0.2.1
 [0.2.0]: https://github.com/dakiquang/qk-harness/releases/tag/v0.2.0
 [0.1.0]: https://github.com/dakiquang/qk-harness/releases/tag/v0.1.0
