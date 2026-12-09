@@ -104,7 +104,7 @@ Ownership overlaps and role families are checked when the plan is written, befor
 | `build.run integration --fix` | the integration worktree, only the tasks' paths | integrated branch failed its checks or review; once, and once more per `grant-fix` |
 | `verify.run TARGET [--expect-red]` | nothing; runs one verification at a time across jobs | a built task, or the integrated branch; `--expect-red`: a contract whose review passed or was accepted |
 | `review.run TARGET` | nothing | target passed its checks; reviewer from another family than every implementer it checks |
-| `integrate.run` | the local branch `qk/<slug>` | every task built, checked and reviewed; nothing running |
+| `integrate.run` | the local branch `qk/<slug>` | every task built and checked, and reviewed when the job has `--task-review`; nothing running |
 | `pr.open` | the remote: pushes `qk/<slug>`, opens one pull request | integrated branch checked and reviewed; last gate approved; the active `gh` account can push |
 | `pr.check` | nothing | delegated published job; waits for reported CI on the exact reviewed head before `done` |
 

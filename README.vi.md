@@ -27,8 +27,8 @@ flowchart TB
     red -- "đã pass sẵn" --> cabort(["Hợp đồng không chứng minh được gì<br/>người huỷ job"])
     red -- "fail" --> buildA & buildB
     subgraph tasks ["Hai task cùng lúc"]
-        buildA["build.run task A"] --> checkA{"verify.run, review.run A"}
-        buildB["build.run task B"] --> checkB{"verify.run, review.run B"}
+        buildA["build.run task A"] --> checkA{"verify.run<br/>review.run A khi có --task-review"}
+        buildB["build.run task B"] --> checkB{"verify.run<br/>review.run B khi có --task-review"}
         checkA -- "hỏng: build.run A --fix, một lần" --> buildA
         checkB -- "hỏng: build.run B --fix, một lần" --> buildB
     end
@@ -94,7 +94,7 @@ Với job tự chạy, `authorize JOB --path ... --budget-usd ... --turn-estimat
 
 Phiên bản 0.2.2. Unit test dùng một qk giả; số đo eval với agent thật có ở [số đo](docs/vi/measurements.md). [Pilot metrics manual Large hai task #11](https://github.com/dakiquang/qk-harness/pull/11) đã qua đủ bốn cổng người duyệt, kiểm tra/review từng task và phần tích hợp, cùng CI. [Pilot delegated hai task cô lập](evals/reliability-pilot/README.md) cũng đã đạt một lần sau khi sửa test Python 3.9 ([pilot delegated](docs/vi/measurements.md#pilot-delegated)).
 
-Các lượt riêng lẻ này không phải tỷ lệ lỗi đã đo hoặc bằng chứng chất lượng review tương đương, và không chứng minh failure build cũ chưa rõ nguyên nhân đã được sửa. Lượt tiếp theo vẫn cần quyền chi tiền và remote writes riêng. Giữ nguyên cổng manual và mặc định review; delegation là opt-in, không cấp quyền merge hoặc release.
+Các lượt riêng lẻ này không phải tỷ lệ lỗi đã đo hoặc bằng chứng chất lượng review tương đương, và không chứng minh failure build cũ chưa rõ nguyên nhân đã được sửa. Lượt tiếp theo vẫn cần quyền chi tiền và remote writes riêng. Giữ nguyên cổng manual. Mỗi task chỉ được review khi job bắt đầu với `--task-review`; nhánh tích hợp luôn được review. Delegation là opt-in, cần `--task-review`, không cấp quyền merge hoặc release.
 
 ## Test
 

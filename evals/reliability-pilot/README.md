@@ -155,7 +155,7 @@ from the mutable target. No new parallelism flag is needed: default is two.
 ```sh
 export QK_HARNESS_STATE_DIR="$APPROVED_NEW_STATE_DIR"
 "$RUNNER/bin/qk-harness" start --repo "$SEED" --base "$PILOT_BASE_BRANCH" \
-  --task "$(cat "$RENDERED_TASK")" --size large \
+  --task "$(cat "$RENDERED_TASK")" --size large --task-review \
   --impl "$APPROVED_IMPL_SPEC" --review "$APPROVED_REVIEW_SPEC"
 # Set JOB to the actual returned job id, then grant BEFORE plan.write/run:
 "$RUNNER/bin/qk-harness" authorize "$JOB" \
@@ -170,7 +170,7 @@ set -o pipefail
 "$RUNNER/bin/qk-harness" run "$JOB" --no-wait-limits 2>&1 | tee "$APPROVED_RUN_LOG"
 ```
 
-Keep contract/per-task review enabled and parallelism on. `--until HH:MM` only
+Keep the contract and `--task-review` on (delegation refuses a job without them) and parallelism on. `--until HH:MM` only
 limits waiting for runtime usage limits; it is **not a whole-job hard deadline**.
 The default pilot explicitly uses `--no-wait-limits`: quota exhaustion blocks,
 not another silently scheduled attempt. A single grant covers exactly four

@@ -104,7 +104,7 @@ Chồng đường dẫn và họ model của các vai được kiểm ngay khi v
 | `build.run integration --fix` | worktree tích hợp, chỉ đường dẫn của các task | nhánh tích hợp hỏng kiểm hoặc review; một lần, cộng một lần cho mỗi `grant-fix` |
 | `verify.run TARGET [--expect-red]` | không gì; mỗi lúc chỉ một lần kiểm trên mọi job | task đã build, hoặc nhánh tích hợp; `--expect-red`: hợp đồng đã qua review hoặc được chấp nhận |
 | `review.run TARGET` | không gì | đích đã qua kiểm; reviewer khác họ mọi người làm mà nó kiểm |
-| `integrate.run` | nhánh local `qk/<slug>` | mọi task đã build, kiểm và review; không task nào đang chạy |
+| `integrate.run` | nhánh local `qk/<slug>` | mọi task đã build và kiểm, và đã review nếu job có `--task-review`; không task nào đang chạy |
 | `pr.open` | remote: push `qk/<slug>`, mở một pull request | nhánh tích hợp đã kiểm và review; cổng cuối đã duyệt; tài khoản `gh` đang dùng push được |
 | `pr.check` | không gì | job delegated đã mở PR; chờ CI được báo cho đúng head đã review trước khi `done` |
 
