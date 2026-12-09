@@ -71,7 +71,8 @@ class Sandbox(FailureCaptureMixin, unittest.TestCase):
         self.qk = qk_cli.open_locked(self.lock)
 
     def new(self, size="medium"):
-        job_id = state.new_job(self.repo, "Add a greeting API and CLI", size, "main", "codex:", "claude:")["id"]
+        job_id = state.new_job(self.repo, "Add a greeting API and CLI", size, "main", "codex:", "claude:",
+                               task_review=True)["id"]
         self._diagnostic_context = {"job": job_id}
         return job_id
 

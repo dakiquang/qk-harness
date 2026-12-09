@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Planning prompts ask for the `qk-verify` and `qk-harness` blocks and say why, instead of an emphatic "MUST".
+- The review prompt drops "Re-read every line you cite"; the more specific citation rules after it stay.
+- **Per-task review is off by default.** `start --task-review` and `eval --task-review` turn it on; `--no-task-review` is still accepted. The integrated review remains the final check. Delegated jobs still require per-task reviews, so start them with `--task-review`. Jobs already started keep the option they were started with. Measurements: `docs/en/measurements.md`.
+
 ## [0.2.2] - 2026-12-01
 
 ### Fixed

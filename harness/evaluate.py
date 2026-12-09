@@ -76,7 +76,7 @@ def baseline(qk, case):
     return {spec: cases[case] for spec, cases in data.items() if isinstance(cases, dict) and case in cases}
 
 
-def run_eval(case, qk, impl, review, contract=True, *, directory=None, task_review=True):
+def run_eval(case, qk, impl, review, contract=True, *, directory=None, task_review=False):
     """Measure one case; the result is also written next to the run as result.json."""
     root = Path(directory) if directory is not None else state_root() / "evals" / f"{case}-{time.strftime('%Y%m%d-%H%M%S')}"
     prepared = qk.eval_prepare(case, root)
@@ -126,7 +126,7 @@ def run_eval(case, qk, impl, review, contract=True, *, directory=None, task_revi
     return result
 
 
-def run_evals(case, qk, impl, review, repeat=1, contract=True, task_review=True):
+def run_evals(case, qk, impl, review, repeat=1, contract=True, task_review=False):
     """Run a case sequentially and save a summary once all runs are graded."""
     if not isinstance(repeat, int) or isinstance(repeat, bool) or repeat < 1:
         raise ValueError("repeat must be a positive integer")

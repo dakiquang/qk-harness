@@ -27,13 +27,30 @@ USD is the Claude share only; Codex reports no cost.
 
 The contract is on in all four runs.
 
-| Case | Per-task review | Without (`--no-task-review`) |
+| Case | Per-task review (`--task-review`) | Without |
 |---|---|---|
 | `csv-export` | 6/6; 392,368 tokens; 188 s; 0.29 USD | 6/6; 332,137 tokens; 178 s; 0.19 USD |
 | `pagination-empty-page` | 6/6; 373,729 tokens; 160 s; 0.24 USD | 6/6; 334,396 tokens; 136 s; 0.16 USD |
 
 - Without per-task review, both cases still scored 6/6, with 11–15% fewer tokens, 5–15% less time and about a third less Claude cost. The integrated review still runs.
-- The default is unchanged: per-task review stays on. These cases have one task, so the review the switch removes overlaps the integrated review almost entirely; on work with several tasks it is the only review each task gets before integration.
+- These cases have one task, so the review the switch removes overlaps the integrated review almost entirely. The two-task runs below led to the 09/12 default.
+
+### Two-task jobs (09/12/2026)
+
+Four Medium jobs on one two-task fixture (independent `csv` and `json` exporters, graded by `evals/reliability-pilot/check.py`), harness `368e7da`, qk v0.12.1, contract on, two tasks in parallel, stopped at `pr.open`. Two runs per setting.
+
+| | With per-task review | Without |
+|---|---|---|
+| Oracle `--task all` | 2/2 pass | 2/2 pass |
+| Model turns | 8 | 6 |
+| Tokens (mean) | 574,526 | 469,247 (−18%) |
+| Claude cost (mean) | 0.36 USD | 0.20 USD (−45%) |
+| Turn seconds (mean) | 207 | 190 |
+| Findings | per-task 0, integrated 0 | integrated 0 |
+
+Across every harness job state on the maintainer's machine (27 jobs, 14 per-task reviews, 6 of them in multi-task jobs), no per-task review and no integrated review has reported a blocker or important finding.
+
+- Decision (09/12/2026): per-task review is **off by default**; `--task-review` turns it on. The integrated review, from another model family, remains the final check, and the contract stays on. Delegated jobs still require per-task reviews. The fixture has no planted defect, so these runs measure cost, not catching power.
 
 ## Parallel and sequential tasks
 
@@ -90,5 +107,5 @@ These observations predate the strengthened head-citation instructions in the [g
 ## Not measured yet
 
 - Repeated real-agent delegated Large runs; the single pilot above is not a failure rate, and no historical build-failure root cause is claimed.
-- Repeated per-task review comparisons on work with several tasks; one successful manual Large sample is not enough.
+- Per-task review on work with planted defects; the two-task runs above measure cost only.
 - Matched reviewer comparisons and repeated observations on qk's three `runner-review` cases; the smoke measurement above does not establish reviewer equivalence.

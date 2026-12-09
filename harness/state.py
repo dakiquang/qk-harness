@@ -44,7 +44,7 @@ def slugify(text, limit=40):
     return slug or "task"
 
 
-def new_job(repo, task, size, base, impl, review, contract=True, parallel=2, task_review=True):
+def new_job(repo, task, size, base, impl, review, contract=True, parallel=2, task_review=False):
     """A new job in its first stage; the repository is not touched. `contract` False skips the contract stage."""
     if size not in SIZES:
         raise JobError(f"size must be one of {', '.join(SIZES)}")

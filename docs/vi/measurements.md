@@ -27,13 +27,30 @@ Cột USD chỉ là phần của Claude; Codex không báo chi phí.
 
 Cả bốn lượt đều bật hợp đồng.
 
-| Bài | Có review từng task | Không (`--no-task-review`) |
+| Bài | Có review từng task (`--task-review`) | Không |
 |---|---|---|
 | `csv-export` | 6/6; 392.368 token; 188 s; 0,29 USD | 6/6; 332.137 token; 178 s; 0,19 USD |
 | `pagination-empty-page` | 6/6; 373.729 token; 160 s; 0,24 USD | 6/6; 334.396 token; 136 s; 0,16 USD |
 
 - Không có review từng task, cả hai bài vẫn đạt 6/6, ít hơn 11 đến 15% token, 5 đến 15% thời gian và khoảng một phần ba chi phí Claude. Review tích hợp vẫn chạy.
-- Mặc định không đổi: review từng task vẫn bật. Hai bài này chỉ có một task, nên review mà cờ này bỏ đi gần như trùng hẳn với review tích hợp; với việc có nhiều task, đó là lần review duy nhất của mỗi task trước khi tích hợp.
+- Hai bài này chỉ có một task, nên review mà cờ này bỏ đi gần như trùng hẳn với review tích hợp. Các lần chạy hai task bên dưới dẫn tới mặc định 09/12.
+
+### Job hai task (09/12/2026)
+
+Bốn job Medium trên một bài hai task (hai exporter `csv` và `json` độc lập, chấm bằng `evals/reliability-pilot/check.py`), harness `368e7da`, qk v0.12.1, có hợp đồng, hai task song song, dừng ở `pr.open`. Mỗi cấu hình hai lần.
+
+| | Có review từng task | Không |
+|---|---|---|
+| Oracle `--task all` | đạt 2/2 | đạt 2/2 |
+| Lượt model | 8 | 6 |
+| Token (trung bình) | 574.526 | 469.247 (−18%) |
+| Chi phí Claude (trung bình) | 0,36 USD | 0,20 USD (−45%) |
+| Giây các lượt (trung bình) | 207 | 190 |
+| Finding | từng task 0, tích hợp 0 | tích hợp 0 |
+
+Trên mọi state job harness trên máy người duy trì (27 job, 14 lượt review từng task, 6 lượt trong job nhiều task), chưa review từng task hay review tích hợp nào báo finding blocker hoặc important.
+
+- Quyết định (09/12/2026): review từng task **tắt theo mặc định**; `--task-review` bật lại. Review tích hợp, khác họ model, vẫn là lần kiểm cuối; hợp đồng vẫn bật. Job ủy quyền vẫn bắt buộc review từng task. Bài không có lỗi cài sẵn, nên các lần chạy này đo chi phí, không đo khả năng bắt lỗi.
 
 ## Task song song và tuần tự
 
@@ -90,5 +107,5 @@ Các quan sát này có trước chỉ dẫn trích head được làm rõ trong
 ## Chưa đo
 
 - Nhiều lượt delegated Large với agent thật; pilot duy nhất phía trên không phải tỷ lệ lỗi, và chưa có kết luận root cause của failure build cũ.
-- Nhiều phép so sánh review từng task trên việc có nhiều task; một mẫu manual Large đạt chưa đủ.
+- Review từng task trên việc có lỗi cài sẵn; các lần chạy hai task phía trên chỉ đo chi phí.
 - So sánh reviewer matched và nhiều lượt trên ba bài `runner-review` của qk; phép đo smoke phía trên chưa chứng minh các reviewer tương đương.

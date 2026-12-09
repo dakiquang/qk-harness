@@ -132,7 +132,7 @@ class CoordinatorTests(Sandbox):
 class NoContractTests(Sandbox):
     def new_plain(self, size="medium"):
         return state.new_job(self.repo, "Add a greeting API and CLI", size, "main", "codex:", "claude:",
-                             contract=False)["id"]
+                             contract=False, task_review=True)["id"]
 
     def run_job(self, job_id, agent=""):
         with mock.patch.dict(os.environ, {"FAKE_AGENT": agent}):
@@ -201,7 +201,7 @@ class NoContractTests(Sandbox):
 class ParallelTests(Sandbox):
     def job(self, parallel=2):
         job_id = state.new_job(self.repo, "Add a greeting API and CLI", "medium", "main", "codex:", "claude:",
-                               parallel=parallel)["id"]
+                               parallel=parallel, task_review=True)["id"]
         coordinator.run(job_id, self.qk)
         capabilities.approve(job_id, "plan")
         return job_id
@@ -277,9 +277,19 @@ class ParallelTests(Sandbox):
         job_id = json.loads(output.getvalue())["id"]
         self.assertEqual(state.load(job_id)["options"]["parallel"], 1)
 
+    def test_cli_start_reviews_each_task_only_when_asked(self):
+        for flags, expected in (([], False), (["--no-task-review"], False), (["--task-review"], True)):
+            with self.subTest(flags=flags):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    cli.main(["--lock", str(self.lock), "start", "--repo", str(self.repo), "--task", "x", *flags])
+                job_id = json.loads(output.getvalue())["id"]
+                self.assertIs(state.load(job_id)["options"]["task_review"], expected)
+
 
 class IntegrationTests(Sandbox):
     def ready(self, **options):
+        options.setdefault("task_review", True)
         job_id = state.new_job(self.repo, "Add a greeting API and CLI", "medium", "main", "codex:", "claude:",
                                **options)["id"]
         coordinator.run(job_id, self.qk)

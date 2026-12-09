@@ -240,12 +240,12 @@ def owned(path, owns):
     return any(path == item.rstrip("/") or path.startswith(item.rstrip("/") + "/") for item in owns)
 
 
-CONTRACT_LAYOUT = """The plan MUST also contain a fenced block ```qk-harness``` with JSON {"contract": ["tests/..."],
+CONTRACT_LAYOUT = """Also include a fenced block ```qk-harness``` with JSON {"contract": ["tests/..."],
 "tasks": [{"name": "...", "owns": ["dir/", "file.py"], "verify": ["command"], "summary": "..."}]}. "contract"
 lists the test paths where the tests that define done will be written first. Tasks are what separate workers can
 build at the same time. Tests that define done are written separately before any task is built; do not give them
 to a task."""
-PLAIN_LAYOUT = """The plan MUST also contain a fenced block ```qk-harness``` with JSON {"tasks": [{"name": "...",
+PLAIN_LAYOUT = """Also include a fenced block ```qk-harness``` with JSON {"tasks": [{"name": "...",
 "owns": ["dir/", "file.py", "tests/test_x.py"], "verify": ["command"], "summary": "..."}]}. Tasks are what separate
 workers can build at the same time. There is no separate test-writing step: each task owns and writes the tests
 that check it, so list those test files in its "owns"."""
@@ -261,8 +261,8 @@ Repository checkout: {repo} (base {job['base']}). Do not edit files or run comma
 Task: {job['task']}
 Instead of saving a file, put the complete plan between a line `<<<QK-PLAN` and a line `QK-PLAN>>>`.
 Start the plan with a `# <title>` line of at most 60 characters.
-The plan MUST contain a fenced block ```qk-verify``` listing, one per line, the shell commands discovered from this
-repository that prove the done criteria; each runs from the repository root and exits 0 on success.
+Include a fenced block ```qk-verify``` (the harness parses it and blocks the step without it) listing, one per
+line, the shell commands discovered from this repository that prove the done criteria; each runs from the repository root and exits 0 on success.
 {layout}
 Each task owns the paths it may change, and no path may belong to two tasks. Each task's "verify" commands check
 that task on its own, without the other tasks; the qk-verify commands check the whole result. Task names are short
@@ -478,7 +478,7 @@ def review_run(job, qk, target):
     diff.write_text(gitops.git(worktree, "diff", f"{base}..HEAD"), encoding="utf-8")
     prompt = f"""Independent read-only review. Do not edit files and do not run commands that write.
 Repository: {worktree}. Approved plan: {job['plan']['file']}. Full diff: {diff}.
-Check correctness, security, regressions, scope versus the plan, and missing tests. Re-read every line you cite.
+Check correctness, security, regressions, scope versus the plan, and missing tests.
 Before citing a location, open its actual file under Repository and verify the cited line in that head version.
 Use a 1-based head-file line number, never the physical line number of Full diff or the plan.
 Cite the production code that causes a production defect; cite a test file only for a test-only defect.

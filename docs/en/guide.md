@@ -41,7 +41,7 @@ flowchart TB
 | `--base BRANCH` | Default: the repository's current branch |
 | `--impl SPEC`, `--review SPEC` | `runtime:model` that builds and reviews; default `codex:gpt-6.1-terra` and `claude:`. They must be different model families |
 | `--no-contract` | Skip the contract stage; each task writes the tests that check it |
-| `--no-task-review` | Review only the integrated branch |
+| `--task-review` | Also review each task on its own before integration. Off by default: the integrated branch is always reviewed; delegation needs it |
 | `--sequential` | One task at a time (default: two at once) |
 
 Job state lives in `$QK_HARNESS_STATE_DIR`, else `$XDG_STATE_HOME/qk-harness`, else `~/.local/state/qk-harness`: one directory per job with `state.json`, the plan, diffs, the agent turns and every worktree. Nothing is written into your repository except the branches `qk/<slug>` and `qk/<slug>--<task>`, their worktrees' registration, and the upstream of `qk/<slug>` once `pr.open` pushes it. Branch slugs drop diacritics, so a Vietnamese task keeps readable letters.
@@ -55,10 +55,10 @@ has no finish; older receipts may have neither field. Runtime-reported `seconds`
 
 ## Delegating one job
 
-Manual gates remain the default. Before planning, a person may authorize one job to continue through its gates and publish a PR. This retains the contract, per-task reviews, cross-family checks and normal fix rounds; it never authorizes merge, release, extra fix rounds or extra PR audits.
+Manual gates remain the default. Before planning, a person may authorize one job to continue through its gates and publish a PR. This retains the contract, per-task reviews (start the job with `--task-review`), cross-family checks and normal fix rounds; it never authorizes merge, release, extra fix rounds or extra PR audits.
 
 ```bash
-qk-harness start --repo ~/src/project --task "Add CSV export" --size large \
+qk-harness start --repo ~/src/project --task "Add CSV export" --size large --task-review \
   --impl codex:gpt-6.1-terra --review claude:sonnet
 qk-harness authorize JOB --path src --path tests --path README.md --path CHANGELOG.md \
   --budget-usd 5 --turn-estimate-usd 0.5 --gh-user your-login
@@ -104,7 +104,7 @@ Ownership overlaps and role families are checked when the plan is written, befor
 | `build.run integration --fix` | the integration worktree, only the tasks' paths | integrated branch failed its checks or review; once, and once more per `grant-fix` |
 | `verify.run TARGET [--expect-red]` | nothing; runs one verification at a time across jobs | a built task, or the integrated branch; `--expect-red`: a contract whose review passed or was accepted |
 | `review.run TARGET` | nothing | target passed its checks; reviewer from another family than every implementer it checks |
-| `integrate.run` | the local branch `qk/<slug>` | every task built, checked and reviewed; nothing running |
+| `integrate.run` | the local branch `qk/<slug>` | every task built and checked, and reviewed when the job has `--task-review`; nothing running |
 | `pr.open` | the remote: pushes `qk/<slug>`, opens one pull request | integrated branch checked and reviewed; last gate approved; the active `gh` account can push |
 | `pr.check` | nothing | delegated published job; waits for reported CI on the exact reviewed head before `done` |
 
@@ -172,7 +172,7 @@ For supported test fixtures, [`tests/failure_capture.py`](../../tests/failure_ca
 
 ## Measuring
 
-`qk-harness eval CASE [--impl SPEC] [--review SPEC] [--no-contract] [--no-task-review] [--repeat N]` runs one of qk's eval cases that builds something: `qk eval prepare`, a medium job whose plan gate the eval approves (recorded as such), no pull request, then `qk eval grade` on the integrated branch. The grader reads the harness's own four-line report. `result.json` keeps the criteria, every turn's tokens and time, and the case's baseline. It runs real agents and costs money. Results so far: [measurements](measurements.md).
+`qk-harness eval CASE [--impl SPEC] [--review SPEC] [--no-contract] [--task-review] [--repeat N]` runs one of qk's eval cases that builds something: `qk eval prepare`, a medium job whose plan gate the eval approves (recorded as such), no pull request, then `qk eval grade` on the integrated branch. The grader reads the harness's own four-line report. `result.json` keeps the criteria, every turn's tokens and time, and the case's baseline. It runs real agents and costs money. Results so far: [measurements](measurements.md).
 
 For example, `qk-harness eval csv-export --repeat 3` runs the case three times and reports `pass_share`, the share of runs that passed every criterion (`0.666…` when two of three did).
 

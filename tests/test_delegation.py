@@ -157,6 +157,11 @@ class DelegationTests(DelegationSandbox):
         self.assertEqual(completed["stopped"], "done", completed)
         self.assertAlmostEqual(completed["budget"]["known_usd"], 0.4)
 
+    def test_job_started_without_task_review_cannot_be_delegated(self):
+        job_id = state.new_job(self.repo, "Add a greeting API and CLI", "large", "main", "codex:", "claude:")["id"]
+        with self.assertRaisesRegex(delegation.GrantError, "--task-review"):
+            self.grant(job_id)
+
     def test_parallel_reservations_prevent_oversubscribing_known_estimates(self):
         job_id = self.new("large")
         self.grant(job_id, budget=0.25)

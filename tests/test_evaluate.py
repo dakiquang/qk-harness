@@ -235,10 +235,11 @@ class EvaluateTests(Sandbox):
                    json.loads(line)["stdin"]]  # code reviews, not the contract review
         self.assertTrue(reviews)
         self.assertTrue(all("review-integration.diff" in prompt for prompt in reviews), "only the integrated review")
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), \
-                mock.patch.object(evaluate, "run_evals", return_value={"runs": [{"stopped": "done"}]}) as runs:
-            cli.main(["--lock", str(self.lock), "eval", "csv-export", "--no-task-review"])
-        self.assertIs(runs.call_args.kwargs["task_review"], False)
+        for flags, expected in (([], False), (["--no-task-review"], False), (["--task-review"], True)):
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), \
+                    mock.patch.object(evaluate, "run_evals", return_value={"runs": [{"stopped": "done"}]}) as runs:
+                cli.main(["--lock", str(self.lock), "eval", "csv-export", *flags])
+            self.assertIs(runs.call_args.kwargs["task_review"], expected)
 
     def test_totals_partial_sums_and_missing_counts(self):
         result = evaluate.totals({"usage": [
