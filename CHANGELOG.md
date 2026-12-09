@@ -6,8 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
 ### Changed
 
+- Pins qk v0.13.0 (`9cd2bdc`). Contract stays 1. Claude turns now load only project settings, so the default reviewer `claude:` runs the repository's settings model or Claude Code's default instead of your `~/.claude/settings.json` `model`; name the model in `--review` to pin it.
 - Planning prompts ask for the `qk-verify` and `qk-harness` blocks and say why, instead of an emphatic "MUST".
 - The review prompt drops "Re-read every line you cite"; the more specific citation rules after it stay.
 - **Per-task review is off by default.** `start --task-review` and `eval --task-review` turn it on; `--no-task-review` is still accepted. The integrated review remains the final check. Delegated jobs still require per-task reviews, so start them with `--task-review`. Jobs already started keep the option they were started with. Measurements: `docs/en/measurements.md`.
@@ -122,7 +125,8 @@ First release.
 - `eval` keeps `dir` on the invocation directory for a single run, and a grade with no criteria no longer counts
   as passed.
 
-[Unreleased]: https://github.com/dakiquang/qk-harness/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/dakiquang/qk-harness/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/dakiquang/qk-harness/releases/tag/v0.3.0
 [0.2.2]: https://github.com/dakiquang/qk-harness/releases/tag/v0.2.2
 [0.2.1]: https://github.com/dakiquang/qk-harness/releases/tag/v0.2.1
 [0.2.0]: https://github.com/dakiquang/qk-harness/releases/tag/v0.2.0
