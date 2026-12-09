@@ -94,7 +94,7 @@ For an unattended job, `authorize JOB --path ... --budget-usd ... --turn-estimat
 
 Version 0.2.2. Unit tests use a stand-in qk; real-agent eval measurements are recorded in [measurements](docs/en/measurements.md). The real two-task metrics [manual Large pilot #11](https://github.com/dakiquang/qk-harness/pull/11) passed all four human gates, per-task and integrated checks/reviews, and CI. The [isolated two-task delegated pilot](evals/reliability-pilot/README.md) also passed once after a Python 3.9 test fix ([delegated pilot](docs/en/measurements.md#delegated-pilot)).
 
-These individual runs are not a measured failure rate or proof of equivalent review quality, and do not show that the earlier unexplained build failure is fixed. Further runs still need their own spending and remote-write approval. Manual gates remain unchanged. Each task is reviewed only when the job starts with `--task-review` (jobs created before this option keep reviewing each task); the integrated branch is always reviewed. Delegation is opt-in, requires `--task-review`, and never authorizes merge or release.
+These individual runs are not a measured failure rate or proof of equivalent review quality, and do not show that the earlier unexplained build failure is fixed. Further runs still need their own spending and remote-write approval. Manual gates remain unchanged. Each task is reviewed only when the job starts with `--task-review` (an existing job keeps the choice it was started with); the integrated branch is always reviewed. Delegation is opt-in, requires `--task-review`, and never authorizes merge or release.
 
 ## Test
 

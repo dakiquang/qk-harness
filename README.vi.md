@@ -94,7 +94,7 @@ Với job tự chạy, `authorize JOB --path ... --budget-usd ... --turn-estimat
 
 Phiên bản 0.2.2. Unit test dùng một qk giả; số đo eval với agent thật có ở [số đo](docs/vi/measurements.md). [Pilot metrics manual Large hai task #11](https://github.com/dakiquang/qk-harness/pull/11) đã qua đủ bốn cổng người duyệt, kiểm tra/review từng task và phần tích hợp, cùng CI. [Pilot delegated hai task cô lập](evals/reliability-pilot/README.md) cũng đã đạt một lần sau khi sửa test Python 3.9 ([pilot delegated](docs/vi/measurements.md#pilot-delegated)).
 
-Các lượt riêng lẻ này không phải tỷ lệ lỗi đã đo hoặc bằng chứng chất lượng review tương đương, và không chứng minh failure build cũ chưa rõ nguyên nhân đã được sửa. Lượt tiếp theo vẫn cần quyền chi tiền và remote writes riêng. Giữ nguyên cổng manual. Mỗi task chỉ được review khi job bắt đầu với `--task-review` (job tạo trước khi có tùy chọn này vẫn review từng task); nhánh tích hợp luôn được review. Delegation là opt-in, cần `--task-review`, không cấp quyền merge hoặc release.
+Các lượt riêng lẻ này không phải tỷ lệ lỗi đã đo hoặc bằng chứng chất lượng review tương đương, và không chứng minh failure build cũ chưa rõ nguyên nhân đã được sửa. Lượt tiếp theo vẫn cần quyền chi tiền và remote writes riêng. Giữ nguyên cổng manual. Mỗi task chỉ được review khi job bắt đầu với `--task-review` (job đã có giữ lựa chọn lúc khởi tạo); nhánh tích hợp luôn được review. Delegation là opt-in, cần `--task-review`, không cấp quyền merge hoặc release.
 
 ## Test
 
