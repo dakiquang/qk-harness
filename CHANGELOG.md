@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Planning prompts ask for the `qk-verify` and `qk-harness` blocks and say why, instead of an emphatic "MUST".
+- The review prompt drops "Re-read every line you cite"; the more specific citation rules after it stay.
+
 ## [0.2.2] - 2026-12-01
 
 ### Fixed
