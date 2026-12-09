@@ -80,7 +80,7 @@ def authorize(job_id, paths, budget_usd, turn_estimate_usd, gh_user):
         if any(task.get("running") for task in job["tasks"].values()):
             raise GrantError("a task is running; do not replace its authority")
         if not job["options"].get("contract", True) or not job["options"].get("task_review", True):
-            raise GrantError("delegation retains both the contract and task reviews")
+            raise GrantError("delegation retains both the contract and task reviews; start the job with --task-review")
         remote = origin(job)
         grant = {"actor": "user", "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "binding": binding(job),
                  "paths": paths, "budget_usd": budget, "turn_estimate_usd": estimate,

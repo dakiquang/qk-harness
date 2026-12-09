@@ -41,7 +41,7 @@ flowchart TB
 | `--base BRANCH` | Mặc định: nhánh hiện tại của repo |
 | `--impl SPEC`, `--review SPEC` | `runtime:model` làm và review; mặc định `codex:gpt-6.1-terra` và `claude:`. Phải khác họ model |
 | `--no-contract` | Bỏ bước hợp đồng; mỗi task tự viết test kiểm nó |
-| `--no-task-review` | Chỉ review nhánh tích hợp |
+| `--task-review` | Review thêm từng task trước khi tích hợp. Mặc định tắt: nhánh tích hợp luôn được review; ủy quyền cần cờ này |
 | `--sequential` | Từng task một (mặc định hai task cùng lúc) |
 
 Trạng thái job nằm ở `$QK_HARNESS_STATE_DIR`, không có thì `$XDG_STATE_HOME/qk-harness`, không có nữa thì `~/.local/state/qk-harness`: mỗi job một thư mục có `state.json`, plan, diff, các lượt agent và mọi worktree. Harness không ghi gì vào repo của bạn ngoài các nhánh `qk/<slug>`, `qk/<slug>--<task>`, việc đăng ký worktree của chúng, và upstream của `qk/<slug>` khi `pr.open` push nó. Slug của nhánh bỏ dấu, nên task viết tiếng Việt vẫn giữ chữ dễ đọc.
@@ -55,10 +55,10 @@ thời điểm kết thúc; receipt cũ có thể thiếu cả hai trường. `s
 
 ## Ủy quyền một job
 
-Manual vẫn là mặc định. Trước khi lập plan, người có thể cấp quyền cho đúng một job tự đi qua các cổng và mở PR. Hợp đồng, review từng task, khác họ model và vòng sửa mặc định giữ nguyên; không cấp quyền merge, release, thêm vòng sửa hay thêm PR audit.
+Manual vẫn là mặc định. Trước khi lập plan, người có thể cấp quyền cho đúng một job tự đi qua các cổng và mở PR. Hợp đồng, review từng task (khởi tạo job với `--task-review`), khác họ model và vòng sửa mặc định giữ nguyên; không cấp quyền merge, release, thêm vòng sửa hay thêm PR audit.
 
 ```bash
-qk-harness start --repo ~/src/project --task "Thêm xuất CSV" --size large \
+qk-harness start --repo ~/src/project --task "Thêm xuất CSV" --size large --task-review \
   --impl codex:gpt-6.1-terra --review claude:sonnet
 qk-harness authorize JOB --path src --path tests --path README.md --path CHANGELOG.md \
   --budget-usd 5 --turn-estimate-usd 0.5 --gh-user your-login
@@ -171,7 +171,7 @@ Với fixture test được tích hợp, [`tests/failure_capture.py`](../../test
 
 ## Đo
 
-`qk-harness eval CASE [--impl SPEC] [--review SPEC] [--no-contract] [--no-task-review] [--repeat N]` chạy một bài eval xây dựng của qk: `qk eval prepare`, một job medium mà cổng plan do eval duyệt (ghi rõ như vậy), không mở pull request, rồi `qk eval grade` trên nhánh tích hợp. Bộ chấm đọc báo cáo bốn dòng của chính harness. `result.json` giữ các tiêu chí, token và thời gian của từng lượt, và baseline của bài. Lệnh này chạy agent thật và tốn tiền. Kết quả tới nay: [số đo](measurements.md).
+`qk-harness eval CASE [--impl SPEC] [--review SPEC] [--no-contract] [--task-review] [--repeat N]` chạy một bài eval xây dựng của qk: `qk eval prepare`, một job medium mà cổng plan do eval duyệt (ghi rõ như vậy), không mở pull request, rồi `qk eval grade` trên nhánh tích hợp. Bộ chấm đọc báo cáo bốn dòng của chính harness. `result.json` giữ các tiêu chí, token và thời gian của từng lượt, và baseline của bài. Lệnh này chạy agent thật và tốn tiền. Kết quả tới nay: [số đo](measurements.md).
 
 Ví dụ, `qk-harness eval csv-export --repeat 3` chạy bài ba lần và báo `pass_share`, tỷ lệ lượt đạt mọi tiêu chí (`0.666…` khi hai trong ba lượt đạt).
 
