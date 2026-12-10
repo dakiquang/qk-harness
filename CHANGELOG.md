@@ -6,8 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-10
+
 ### Changed
 
+- Pins qk v0.13.1 (`35c2b0f`). Contract stays 1. That release makes `qk`, `qk-run` and `qk eval` drop git's repository-local variables at start; the harness already runs qk without them.
 - Before running tasks side by side, `run` checks the machine: with under 10 GiB free where job state lives, or a 1-minute load above the CPU count, it runs one task at a time and logs why in the job log (`paced`). It never runs more tasks than `--sequential` or the default allows.
 
 ### Fixed
@@ -133,7 +136,8 @@ First release.
 - `eval` keeps `dir` on the invocation directory for a single run, and a grade with no criteria no longer counts
   as passed.
 
-[Unreleased]: https://github.com/dakiquang/qk-harness/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/dakiquang/qk-harness/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/dakiquang/qk-harness/releases/tag/v0.4.0
 [0.3.0]: https://github.com/dakiquang/qk-harness/releases/tag/v0.3.0
 [0.2.2]: https://github.com/dakiquang/qk-harness/releases/tag/v0.2.2
 [0.2.1]: https://github.com/dakiquang/qk-harness/releases/tag/v0.2.1
