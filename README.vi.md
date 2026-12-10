@@ -4,7 +4,7 @@
 
 Một agent harness cá nhân. Nó chạy một việc có nhiều task trên nền [qk](https://github.com/dakiquang/qk): hợp đồng được viết và review trước khi build, mỗi task một worktree (chạy hai task cùng lúc), gộp vào một nhánh, review bởi một họ model khác, mỗi task và phần tích hợp tối đa một vòng sửa, và một pull request. Harness không bao giờ merge; người merge.
 
-qk-harness phụ thuộc qk một chiều. Nó chỉ dùng [hợp đồng CLI](https://github.com/dakiquang/qk/blob/v0.13.0/docs/vi/cli-contract.md) có phiên bản của qk, không import module Python của qk, và chạy bản qk khoá trong [`qk.lock`](qk.lock), không phải bản cài trên máy.
+qk-harness phụ thuộc qk một chiều. Nó chỉ dùng [hợp đồng CLI](https://github.com/dakiquang/qk/blob/v0.13.1/docs/vi/cli-contract.md) có phiên bản của qk, không import module Python của qk, và chạy bản qk khoá trong [`qk.lock`](qk.lock), không phải bản cài trên máy.
 
 Việc chỉ có một task thì dùng `qk-run` của qk: rẻ và nhanh hơn. Harness dành cho việc tách được thành nhiều task build song song.
 
@@ -48,7 +48,7 @@ flowchart TB
 Cần Python 3.9+, `git`, `gh` (để mở pull request) và các runtime bạn dùng (`codex`, `claude` hoặc `omp`). Không cần gói Python nào.
 
 ```bash
-git clone --branch v0.3.0 --single-branch https://github.com/dakiquang/qk-harness.git ~/src/qk-harness
+git clone --branch v0.4.0 --single-branch https://github.com/dakiquang/qk-harness.git ~/src/qk-harness
 mkdir -p ~/.local/bin
 ln -s ~/src/qk-harness/bin/qk-harness ~/.local/bin/qk-harness
 qk-harness doctor
@@ -56,12 +56,12 @@ qk-harness doctor
 
 `doctor` tải tag qk ghi trong `qk.lock` vào thư mục trạng thái, kiểm tag vẫn trỏ đúng commit đã khoá, và kiểm phiên bản hợp đồng của qk. Dùng tên link chưa ai dùng, và đưa `~/.local/bin` vào `PATH`. Không tạo link thì chạy `python3 -m harness` trong thư mục clone cũng được.
 
-Cách này ghim release v0.3.0, không tự cập nhật. Với clone hiện có và **sạch**, cập nhật tag mà không cần
+Cách này ghim release v0.4.0, không tự cập nhật. Với clone hiện có và **sạch**, cập nhật tag mà không cần
 tạo lại symlink:
 
 ```bash
 git -C ~/src/qk-harness fetch origin --tags
-git -C ~/src/qk-harness checkout --detach v0.3.0
+git -C ~/src/qk-harness checkout --detach v0.4.0
 qk-harness --version
 qk-harness doctor
 ```
@@ -92,7 +92,7 @@ Với job tự chạy, `authorize JOB --path ... --budget-usd ... --turn-estimat
 
 ## Trạng thái
 
-Phiên bản 0.3.0. Unit test dùng một qk giả; số đo eval với agent thật có ở [số đo](docs/vi/measurements.md). [Pilot metrics manual Large hai task #11](https://github.com/dakiquang/qk-harness/pull/11) đã qua đủ bốn cổng người duyệt, kiểm tra/review từng task và phần tích hợp, cùng CI. [Pilot delegated hai task cô lập](evals/reliability-pilot/README.md) cũng đã đạt một lần sau khi sửa test Python 3.9 ([pilot delegated](docs/vi/measurements.md#pilot-delegated)).
+Phiên bản 0.4.0. Unit test dùng một qk giả; số đo eval với agent thật có ở [số đo](docs/vi/measurements.md). [Pilot metrics manual Large hai task #11](https://github.com/dakiquang/qk-harness/pull/11) đã qua đủ bốn cổng người duyệt, kiểm tra/review từng task và phần tích hợp, cùng CI. [Pilot delegated hai task cô lập](evals/reliability-pilot/README.md) cũng đã đạt một lần sau khi sửa test Python 3.9 ([pilot delegated](docs/vi/measurements.md#pilot-delegated)).
 
 Các lượt riêng lẻ này không phải tỷ lệ lỗi đã đo hoặc bằng chứng chất lượng review tương đương, và không chứng minh failure build cũ chưa rõ nguyên nhân đã được sửa. Lượt tiếp theo vẫn cần quyền chi tiền và remote writes riêng. Giữ nguyên cổng manual. Mỗi task chỉ được review khi job bắt đầu với `--task-review` (job đã có giữ lựa chọn lúc khởi tạo); nhánh tích hợp luôn được review. Delegation là opt-in, cần `--task-review`, không cấp quyền merge hoặc release.
 
