@@ -58,7 +58,8 @@ class Sandbox(FailureCaptureMixin, unittest.TestCase):
             FAKE_GH_LOG=str(self.gh_log), PATH=str(bin_dir) + os.pathsep + os.environ["PATH"]))
         settings.start()
         self.addCleanup(settings.stop)
-        idle = mock.patch.object(coordinator, "host_readings", return_value=(1 << 40, 0.0, 8))  # pace never kicks in
+        # In-process runs see an idle host, so pace never kicks in; `python -m harness` subprocesses still read the real one.
+        idle = mock.patch.object(coordinator, "host_readings", return_value=(1 << 40, 0.0, 8))
         idle.start()
         self.addCleanup(idle.stop)
         self.remote = self.tmp / "remote.git"
