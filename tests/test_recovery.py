@@ -13,13 +13,13 @@ class OwnerLivenessTests(Sandbox):
 
     def test_owner_needs_matching_start_time_when_one_was_recorded(self):
         live = os.getppid()
-        self.assertTrue(state.owner_alive({"pid": os.getpid(), "started": state.process_started(os.getpid())}))
+        self.assertTrue(state.owner_alive({"pid": os.getpid(), "started": gitops.process_started(os.getpid())}))
         self.assertFalse(state.owner_alive({"pid": live, "started": "Thu Jan  1 00:00:00 1970"}))
         self.assertTrue(state.owner_alive({"pid": live}))  # markers from older versions: PID only
         self.assertFalse(state.owner_alive({"pid": 999999, "started": "x"}))
 
     def test_start_time_does_not_depend_on_the_reader_time_zone(self):
-        marker = {"pid": os.getpid(), "started": state.process_started(os.getpid())}
+        marker = {"pid": os.getpid(), "started": gitops.process_started(os.getpid())}
         zone = os.environ.get("TZ")
         self.addCleanup(lambda: (os.environ.update(TZ=zone) if zone else os.environ.pop("TZ", None), time.tzset()))
         for other in ("America/New_York", "Australia/Sydney"):
@@ -28,8 +28,8 @@ class OwnerLivenessTests(Sandbox):
             self.assertTrue(state.owner_alive(marker), other)
 
     def test_unreadable_start_time_falls_back_to_the_pid(self):
-        with mock.patch.object(state.subprocess, "run", side_effect=OSError("no ps")):
-            self.assertIsNone(state.process_started(os.getpid()))
+        with mock.patch.object(gitops.subprocess, "run", side_effect=OSError("no ps")):
+            self.assertIsNone(gitops.process_started(os.getpid()))
             self.assertTrue(state.owner_alive({"pid": os.getppid(), "started": "Thu Jan  1 00:00:00 1970"}))
 
     def test_reused_pid_reports_the_stopped_task(self):

@@ -10,7 +10,6 @@ import os
 from pathlib import Path
 import re
 import secrets
-import subprocess
 import time
 import unicodedata
 
@@ -102,23 +101,6 @@ def locked(job_id):
             save(job)
 
 
-def process_started(pid):
-    """When `pid` started, as an opaque string that does not depend on time zone or locale; None if unreadable.
-
-    Linux: the start time in clock ticks since boot from /proc (stable, unlike `ps lstart`, which NTP can shift).
-    Elsewhere: `ps -o lstart=` in UTC and the C locale."""
-    try:
-        pid = int(pid)
-        stat = Path(f"/proc/{pid}/stat")
-        if stat.exists():
-            return "ticks:" + stat.read_text().rsplit(")", 1)[1].split()[19]
-        reply = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True,
-                               timeout=5, env=dict(os.environ, LC_ALL="C", TZ="UTC"))
-    except (OSError, ValueError, TypeError, IndexError, subprocess.SubprocessError):
-        return None
-    return (reply.stdout.strip() or None) if reply.returncode == 0 else None
-
-
 def owner_alive(marker):
     """A step owner is alive when its PID is, and, if the marker recorded a start time, that process still has it:
     after a reboot the PID may belong to another process. Markers without a start time keep the PID-only check."""
@@ -126,7 +108,7 @@ def owner_alive(marker):
     if not _pid_alive(pid):
         return False
     started = marker.get("started") if isinstance(marker, dict) else None
-    current = process_started(pid) if started else None
+    current = gitops.process_started(pid) if started else None
     return current is None or current == started
 
 

@@ -603,7 +603,7 @@ def run_ci(job_id, qk):
         except policy.Refused as error:
             record(job, "pr.check", "refused", str(error), error=error)
             return {"status": "refused", "capability": "pr.check", "reason": str(error), "next": policy.next_step(job)}
-        claim = {"id": secrets.token_hex(8), "pid": os.getpid(), "started": state.process_started(os.getpid()),
+        claim = {"id": secrets.token_hex(8), "pid": os.getpid(), "started": gitops.process_started(os.getpid()),
                  "since": now(),
                  "authority": job["delegation"]["sha256"], "binding": delegation.binding(job),
                  "head": job["integration"]["commit"], "pr_url": job["pr_url"]}
@@ -671,7 +671,7 @@ def run_unlocked(job_id, capability, qk, target, fix):
             return {"status": "refused", "capability": capability, "reason": diagnostics.safe_text(refused),
                     "next": policy.next_step(job)}
         job["tasks"][target]["running"] = {"capability": capability, "since": now(), "pid": os.getpid(),
-                                           "started": state.process_started(os.getpid())}
+                                           "started": gitops.process_started(os.getpid())}
         if job.get("delegation"):
             spec = policy.step_spec(job, capability, target)
             job["tasks"][target]["running"]["estimated_usd"] = (
