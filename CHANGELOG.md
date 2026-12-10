@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Before running tasks side by side, `run` checks the machine: with under 10 GiB free where job state lives, or a 1-minute load above the CPU count, it runs one task at a time and logs why in the job log (`paced`). It never runs more tasks than `--sequential` or the default allows.
+
+### Fixed
+
+- A step owner counts as alive only when its PID is alive and the process start time recorded with it still matches, so a PID reused after a reboot no longer keeps a stopped task shown as running or blocks recovery. Markers written by older versions keep the PID-only check.
+
 ## [0.3.0] - 2026-12-09
 
 ### Changed

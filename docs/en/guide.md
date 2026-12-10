@@ -42,7 +42,7 @@ flowchart TB
 | `--impl SPEC`, `--review SPEC` | `runtime:model` that builds and reviews; default `codex:gpt-6.1-terra` and `claude:`. They must be different model families |
 | `--no-contract` | Skip the contract stage; each task writes the tests that check it |
 | `--task-review` | Also review each task on its own before integration. Off by default: the integrated branch is always reviewed; delegation needs it |
-| `--sequential` | One task at a time (default: two at once) |
+| `--sequential` | One task at a time (default: two at once; `run` also drops to one at a time, and logs why, while under 10 GiB is free where job state lives or the 1-minute load is above the CPU count) |
 
 Job state lives in `$QK_HARNESS_STATE_DIR`, else `$XDG_STATE_HOME/qk-harness`, else `~/.local/state/qk-harness`: one directory per job with `state.json`, the plan, diffs, the agent turns and every worktree. Nothing is written into your repository except the branches `qk/<slug>` and `qk/<slug>--<task>`, their worktrees' registration, and the upstream of `qk/<slug>` once `pr.open` pushes it. Branch slugs drop diacritics, so a Vietnamese task keeps readable letters.
 

@@ -198,6 +198,31 @@ class NoContractTests(Sandbox):
         self.assertTrue(policy.contract_on(state.load(job_id)))
 
 
+class PaceTests(Sandbox):
+    def pace(self, readings, width=2):
+        with mock.patch.object(coordinator, "host_readings", return_value=readings):
+            return coordinator.pace(width, self.tmp)
+
+    def test_low_disk_or_high_load_runs_one_task(self):
+        width, reason = self.pace((5 << 30, 0.5, 8))
+        self.assertEqual(width, 1)
+        self.assertIn("free disk 5.0 GiB < 10 GiB", reason)
+        width, reason = self.pace((1 << 40, 12.5, 8))
+        self.assertEqual(width, 1)
+        self.assertIn("1-minute load 12.5 > 8 CPUs", reason)
+
+    def test_a_healthy_or_unmeasured_host_keeps_the_width(self):
+        self.assertEqual(self.pace((1 << 40, 0.5, 8)), (2, ""))
+        self.assertEqual(self.pace((None, None, 8)), (2, ""))
+        self.assertEqual(self.pace((5 << 30, 12.5, 8), width=1), (1, ""))
+
+    def test_host_readings_are_numbers_or_none(self):
+        free, load, cpus = coordinator.host_readings(self.tmp)
+        self.assertTrue(free is None or free > 0)
+        self.assertTrue(load is None or load >= 0)
+        self.assertGreaterEqual(cpus, 1)
+
+
 class ParallelTests(Sandbox):
     def job(self, parallel=2):
         job_id = state.new_job(self.repo, "Add a greeting API and CLI", "medium", "main", "codex:", "claude:",
@@ -234,6 +259,16 @@ class ParallelTests(Sandbox):
         reply, together = self.run_with_barrier(job_id, "1")
         self.assertEqual(reply["stopped"], "done")
         self.assertEqual(together, {"api": "False", "cli": "False"})
+
+    def test_a_short_host_runs_tasks_one_at_a_time_and_says_why(self):
+        job_id = self.job()
+        with mock.patch.object(coordinator, "host_readings", return_value=(5 << 30, 0.0, 8)):
+            reply, together = self.run_with_barrier(job_id, "1")
+        self.assertEqual(reply["stopped"], "done")
+        self.assertEqual(together, {"api": "False", "cli": "False"})
+        paced = [entry["reason"] for entry in state.load(job_id)["log"] if entry["status"] == "paced"]
+        self.assertEqual(len(paced), 1, paced)
+        self.assertIn("5.0 GiB < 10 GiB", paced[0])
 
     def test_a_running_task_is_not_started_twice(self):
         job_id = self.job()

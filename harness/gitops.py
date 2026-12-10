@@ -33,6 +33,23 @@ def clean_env(env=None):
     return {key: value for key, value in (os.environ if env is None else env).items() if key not in REPO_LOCAL_ENV}
 
 
+def process_started(pid):
+    """When `pid` started, as an opaque string that does not depend on time zone or locale; None if unreadable.
+
+    Linux: the start time in clock ticks since boot from /proc (stable, unlike `ps lstart`, which NTP can shift).
+    Elsewhere: `ps -o lstart=` in UTC and the C locale."""
+    try:
+        pid = int(pid)
+        stat = Path(f"/proc/{pid}/stat")
+        if stat.exists():
+            return "ticks:" + stat.read_text().rsplit(")", 1)[1].split()[19]
+        reply = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True,
+                               timeout=5, env=dict(os.environ, LC_ALL="C", TZ="UTC"))
+    except (OSError, ValueError, TypeError, IndexError, subprocess.SubprocessError):
+        return None
+    return (reply.stdout.strip() or None) if reply.returncode == 0 else None
+
+
 class GitError(Exception):
     """A native step failed; only confirmed read timeouts may be retried."""
 

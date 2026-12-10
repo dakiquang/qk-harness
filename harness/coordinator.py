@@ -6,7 +6,9 @@ checks its own preconditions; the loop only reads `policy.next_step` and stops w
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
+import os
 from pathlib import Path
+import shutil
 import sys
 import time
 
@@ -17,6 +19,7 @@ MAX_STEPS = 60  # a job with many tasks and one fix round each stays far below t
 DEFAULT_PARALLEL = 2  # task turns at once; verification still runs one at a time
 LIMIT_GRACE = timedelta(minutes=2)  # wait a little past the reset the runtime named
 LIMIT_RETRY_GAP = timedelta(minutes=30)  # when it named no reset time
+MIN_FREE_BYTES = 10 << 30  # about 7x the largest job measured (1.3 GiB); below it, tasks run one at a time
 LIMIT_WAITS = 3  # waits for usage limits in one run, so a limit that never lifts cannot keep the loop alive
 
 
@@ -136,12 +139,46 @@ def finish(job_id, qk, reply):
     return result
 
 
+def host_readings(root):
+    """Free bytes on the file system holding `root`, the 1-minute load and the CPU count; None when unreadable."""
+    try:
+        free = shutil.disk_usage(str(root)).free
+    except OSError:
+        free = None
+    try:
+        load = os.getloadavg()[0]
+    except (OSError, AttributeError):
+        load = None
+    return free, load, os.cpu_count() or 1
+
+
+def pace(width, root):
+    """(width, reason): one task at a time when disk is short or the CPUs are saturated; never more than asked."""
+    if width <= 1:
+        return width, ""
+    free, load, cpus = host_readings(root)
+    reasons = []
+    if free is not None and free < MIN_FREE_BYTES:
+        reasons.append(f"free disk {free / (1 << 30):.1f} GiB < {MIN_FREE_BYTES >> 30} GiB")
+    if load is not None and load > cpus:
+        reasons.append(f"1-minute load {load:.1f} > {cpus} CPUs")
+    return (1, "; ".join(reasons) + "; running tasks one at a time") if reasons else (width, "")
+
+
 def loop(job_id, qk, max_steps):
     reply = {}
+    paced = False
     for _ in range(max_steps):
         job = state.load(job_id)
         width = job.get("options", {}).get("parallel", DEFAULT_PARALLEL)
         batch = policy.task_steps(job)[:width]
+        if len(batch) > 1:
+            width, reason = pace(width, state.job_dir(job_id))
+            if reason and not paced:
+                paced = True
+                with state.locked(job_id) as current:
+                    capabilities.record(current, "run", "paced", reason)
+            batch = batch[:width]
         if len(batch) > 1:  # several tasks can move: their turns run at once, each in its own qk process
             with ThreadPoolExecutor(max_workers=len(batch)) as pool:
                 replies = list(pool.map(lambda step: run_step(job_id, qk, step), batch))
