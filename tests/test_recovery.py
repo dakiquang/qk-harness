@@ -28,9 +28,19 @@ class OwnerLivenessTests(Sandbox):
             self.assertTrue(state.owner_alive(marker), other)
 
     def test_unreadable_start_time_falls_back_to_the_pid(self):
-        with mock.patch.object(gitops.subprocess, "run", side_effect=OSError("no ps")):
-            self.assertIsNone(gitops.process_started(os.getpid()))
-            self.assertTrue(state.owner_alive({"pid": os.getppid(), "started": "Thu Jan  1 00:00:00 1970"}))
+        # Both paths: /proc present but unreadable (Linux), and no /proc with ps failing (macOS).
+        for exists, patch in ((True, mock.patch.object(gitops.Path, "read_text", side_effect=OSError("denied"))),
+                              (False, mock.patch.object(gitops.subprocess, "run", side_effect=OSError("no ps")))):
+            with self.subTest(proc=exists), mock.patch.object(gitops.Path, "exists", return_value=exists), patch:
+                self.assertIsNone(gitops.process_started(os.getpid()))
+                self.assertTrue(state.owner_alive({"pid": os.getppid(), "started": "Thu Jan  1 00:00:00 1970"}))
+
+    def test_linux_start_time_is_the_starttime_field_of_proc_stat(self):
+        # Fields after the command name: state is field 3, starttime is field 22; a ")" in the name must not shift them.
+        line = "4242 (odd) name) S " + " ".join(str(n) for n in range(4, 22)) + " 987654 23 24\n"
+        with mock.patch.object(gitops.Path, "exists", return_value=True), \
+                mock.patch.object(gitops.Path, "read_text", return_value=line):
+            self.assertEqual(gitops.process_started(4242), "ticks:987654")
 
     def test_reused_pid_reports_the_stopped_task(self):
         job_id = self.new()
