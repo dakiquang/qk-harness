@@ -367,7 +367,8 @@ class DelegationTests(DelegationSandbox):
                                   cwd=ROOT, capture_output=True, text=True, timeout=5)
         self.assertEqual(launcher.returncode, 0, launcher.stderr)
         pid = int(launcher.stdout)
-        deadline = time.monotonic() + 40
+        # About 9 s on an idle machine; over 40 s under heavy load. The deadline only catches a hung runner.
+        deadline = time.monotonic() + 120
         reply = None
         try:
             while time.monotonic() < deadline:
