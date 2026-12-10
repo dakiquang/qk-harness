@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import subprocess
 import time
 import unicodedata
 
@@ -101,7 +102,28 @@ def locked(job_id):
             save(job)
 
 
-def owner_alive(pid):
+def process_started(pid):
+    """The start time `ps` reports for `pid`, as an opaque string; None when it cannot be read."""
+    try:
+        reply = subprocess.run(["ps", "-o", "lstart=", "-p", str(int(pid))], capture_output=True, text=True,
+                               timeout=5, env=dict(os.environ, LC_ALL="C"))
+    except (OSError, ValueError, TypeError, subprocess.SubprocessError):
+        return None
+    return reply.stdout.strip() or None if reply.returncode == 0 else None
+
+
+def owner_alive(marker):
+    """A step owner is alive when its PID is, and, if the marker recorded a start time, that process still has it:
+    after a reboot the PID may belong to another process. Markers without a start time keep the PID-only check."""
+    pid = marker.get("pid") if isinstance(marker, dict) else marker
+    if not _pid_alive(pid):
+        return False
+    started = marker.get("started") if isinstance(marker, dict) else None
+    current = process_started(pid) if started else None
+    return current is None or current == started
+
+
+def _pid_alive(pid):
     try:
         if isinstance(pid, bool) or int(pid) <= 0:
             return False
@@ -109,7 +131,7 @@ def owner_alive(pid):
         return True
     except PermissionError:
         return True
-    except (ProcessLookupError, TypeError, ValueError):
+    except (ProcessLookupError, TypeError, ValueError, OverflowError):
         return False
 
 
@@ -123,7 +145,7 @@ def recovery_reason(job):
     for name, task in job["tasks"].items():
         marker = task.get("running")
         if marker:
-            if not owner_alive(marker.get("pid")):
+            if not owner_alive(marker):
                 return f"task {name} stopped without a persisted step result; inspect before resuming"
             active.add(marker.get("events"))
     for entry in job.get("usage", []):

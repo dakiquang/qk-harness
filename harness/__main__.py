@@ -3,7 +3,6 @@
 import argparse
 from datetime import datetime, timedelta
 import json
-import os
 import re
 from pathlib import Path
 import sys
@@ -160,19 +159,6 @@ def summary(job):
 STAGES = ["plan", "contract", "tasks", "integrate", "review", "pr"]
 
 
-def pid_alive(pid):
-    try:
-        pid = int(pid)
-        if pid <= 0:
-            return False
-        os.kill(pid, 0)
-        return True
-    except PermissionError:
-        return True
-    except (ValueError, TypeError, ProcessLookupError, OverflowError):
-        return False
-
-
 def created(job_id):
     """A job's start time from its id (local `YYYYmmdd-HHMMSS-…`), in the job log's time format."""
     try:
@@ -212,13 +198,13 @@ def status_item(job):
             next_step.startswith("approve ") and not next_step.endswith(" --delegated")):
         waiting = {"person": next_step}
     running = [f"{task['running']['capability']} {name}" for name, task in tasks.items()
-               if task.get("running") and pid_alive(task["running"].get("pid"))]
-    if job.get("ci_check") and pid_alive(job["ci_check"].get("pid")):
+               if task.get("running") and state.owner_alive(task["running"])]
+    if job.get("ci_check") and state.owner_alive(job["ci_check"]):
         running.append("pr.check")
     if not running and gitops.lock_held(state.job_dir(job["id"]) / "job.lock"):
         running = ["step"]
     # A stale PID only says the supervisor is gone, not that its writers or results are safe.
-    stale = [name for name, task in tasks.items() if task.get("running") and not pid_alive(task["running"].get("pid"))]
+    stale = [name for name, task in tasks.items() if task.get("running") and not state.owner_alive(task["running"])]
     if stale and not running:
         waiting = {"person": f"task {stale[0]} stopped mid-step"}
         next_step = f"status {job['id']}"

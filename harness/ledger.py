@@ -123,7 +123,7 @@ def recover(job_id):
             return cleared
         for name, task in job["tasks"].items():
             marker = task.get("running")
-            if not marker or state.owner_alive(marker.get("pid")) or not marker.get("completed"):
+            if not marker or state.owner_alive(marker) or not marker.get("completed"):
                 continue
             receipt = next((turn for turn in job.get("usage", [])
                             if turn.get("events") == marker.get("events") and turn.get("terminal")), None)

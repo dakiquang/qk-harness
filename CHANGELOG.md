@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A step owner counts as alive only when its PID is alive and the process start time recorded with it still matches, so a PID reused after a reboot no longer keeps a stopped task shown as running or blocks recovery. Markers written by older versions keep the PID-only check.
+
 ## [0.3.0] - 2026-12-09
 
 ### Changed
