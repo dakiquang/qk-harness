@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Pins qk v0.13.3 (`9e2aa87`). Contract stays 1. Claude turns no longer load `~/.claude/CLAUDE.md` and `~/.claude/rules/` when the worktree is under your home directory, where job worktrees are by default.
+
 ## [0.4.0] - 2026-12-10
 
 ### Changed
